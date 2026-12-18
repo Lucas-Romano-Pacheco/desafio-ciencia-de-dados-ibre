@@ -16,6 +16,7 @@ from src.etapa1_limpeza import executar, limpar_texto
     ("<p>Texto.</p><!-- espa&#231;o de publicidade -->", "Texto."),   # comentário
 ])
 def test_html_e_entidades(bruto, esperado):
+    """Entidades nomeadas e numéricas viram acentos, tags inline não quebram a frase, scripts e comentários somem."""
     assert limpar_texto(bruto)[0] == esperado
 
 
@@ -35,12 +36,14 @@ def test_html_e_entidades(bruto, esperado):
     "Todos os direitos reservados. Proibida a reprodução sem autorização.",
 ])
 def test_boilerplate_removido(linha):
+    """Cada tipo de lixo de portal encontrado nos dados é removido, e só ele."""
     texto, removidas = limpar_texto(f"<p>{linha}</p><p>O PIB cresceu 0,8%.</p>")
     assert texto == "O PIB cresceu 0,8%."
     assert removidas == [linha]
 
 
 def test_frase_com_data_no_meio_nao_e_removida():
+    """Uma frase real com data no meio não é confundida com cabeçalho de data."""
     texto, _ = limpar_texto("<p>Em 31/10/2024 o Copom manteve a Selic.</p>")
     assert texto == "Em 31/10/2024 o Copom manteve a Selic."
 
@@ -52,6 +55,7 @@ def limpos():
 
 
 def test_corpus_limpo(limpos):
+    """O corpus final tem 60 notícias, sem duplicatas nem o registro vazio, e nenhum resto de HTML ou boilerplate."""
     ids = {d["id"] for d in limpos}
     assert len(limpos) == 60
     assert not ids & {32, 47, 52}                  # 2 duplicatas e o registro vazio
@@ -61,5 +65,6 @@ def test_corpus_limpo(limpos):
 
 
 def test_json_valido_sem_nan():
+    """O JSON limpo é válido e não tem NaN, que quebraria leitores de JSON estritos."""
     json.loads(config.ARQ_LIMPO_JSON.read_text(encoding="utf-8"),
                parse_constant=lambda c: pytest.fail(f"constante inválida no JSON: {c}"))

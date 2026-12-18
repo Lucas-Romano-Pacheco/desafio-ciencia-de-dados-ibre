@@ -1,37 +1,73 @@
-# Desafio Técnico — Estágio em Ciência de Dados (FGV IBRE)
+<div align="center">
 
-Mini motor de busca semântico e classificador de temas para notícias econômicas.
+# Busca semântica e classificação de notícias econômicas
+
+**Desafio técnico · Estágio em Ciência de Dados · FGV IBRE**
+
+Um pipeline que limpa notícias coletadas da web, representa cada uma com embeddings, busca pelo significado
+e classifica o tema, com cada resultado medido contra uma referência.
 
 [![CI](https://github.com/Lucas-Romano-Pacheco/desafio-ciencia-de-dados-ibre/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-Romano-Pacheco/desafio-ciencia-de-dados-ibre/actions/workflows/ci.yml)
+[![Painel](https://img.shields.io/badge/painel-GitHub%20Pages-615fff?logo=github&logoColor=white)](https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-F7931E?logo=scikitlearn&logoColor=white)
+![sentence-transformers](https://img.shields.io/badge/sentence--transformers-E5%20multilíngue-525252)
+![pytest](https://img.shields.io/badge/pytest-27%20testes-0A9EDC?logo=pytest&logoColor=white)
 
-**Além do pedido:** a busca é avaliada com números (12 consultas com relevância anotada, MRR e
-nDCG) e comparada com BM25 e com uma busca híbrida; o pipeline gera uma **página interativa de
-resultados** (`docs/index.html`, publicada no GitHub Pages) e há testes automáticos que rodam no
-GitHub Actions a cada push.
+[**Abrir o painel de resultados**](https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/) ·
+[Como rodar](#como-rodar) ·
+[Etapas](#etapa-1-limpeza-e-tratamento-de-texto) ·
+[Avaliação crítica](#avaliação-crítica) ·
+[Testes e CI/CD](#testes-e-cicd)
 
-**👉 Página de resultados: [lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre](https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/)** (abre no navegador,
-sem instalar nada: compare o texto antes e depois da limpeza, teste a busca, explore a matriz de
-confusão e as previsões).
+<a href="https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/">
+  <img src="docs/img/painel-topo.png" alt="Topo do painel de resultados, com o título, os botões e os cartões dos principais números" width="100%">
+</a>
 
+</div>
+
+> [!TIP]
+> O **[painel de resultados](https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/)** abre no
+> navegador, sem instalar nada: compare o texto antes e depois da limpeza, teste a busca com cada método, explore a
+> matriz de confusão e as previsões, e veja como o pipeline é testado. Ele é gerado pelo próprio `python main.py`.
+
+## Resultados em números
+
+<p align="center"><img src="docs/img/numeros.svg" alt="Resultados principais: 60 de 63 notícias limpas; nDCG@5 de 0,85 na busca semântica contra 0,70 do TF-IDF; F1-macro de 0,76 ± 0,12 com TF-IDF; F1-macro de 0,87 ± 0,10 com embeddings" width="100%"></p>
+
+| Etapa | O que foi pedido | Resultado | Onde está |
+|:--|:--|:--|:--|
+| 1. Limpeza | Limpar e tratar o texto | 63 registros → **60 notícias limpas**; 135 linhas de boilerplate retiradas | [`dados/noticias_limpas.json`](dados/noticias_limpas.json), [`registros_descartados.json`](dados/registros_descartados.json) |
+| 2. Embeddings | Gerar um vetor por notícia | `intfloat/multilingual-e5-base`: 768 dimensões, em CPU, sem chave de API | [`src/etapa2_embeddings.py`](src/etapa2_embeddings.py) |
+| 3. Busca | Top-3 das consultas do enunciado e de uma própria | 5 consultas, com a busca semântica ao lado do TF-IDF | [`resultados/busca.md`](resultados/busca.md) |
+| 4. Classificação | Classificador com TF-IDF | TF-IDF (palavras + caracteres) + regressão logística: **F1-macro 0,76 ± 0,12** (baseline 0,14) | [`resultados/classificacao.md`](resultados/classificacao.md) |
+| Entrega | Prever o tema das notícias sem categoria | 12 previsões; 10 acima do limiar de confiança, 2 marcadas para revisão | [`previsoes.csv`](previsoes.csv) |
+| Bônus | Outra representação | Embeddings E5 + regressão logística: **F1-macro 0,87 ± 0,10** | [`resultados/classificacao.md`](resultados/classificacao.md) |
+| Extra | — | Busca medida em 12 consultas anotadas e comparada com BM25 e uma híbrida | [`resultados/avaliacao_busca.md`](resultados/avaliacao_busca.md) |
+| Extra | — | Painel interativo no GitHub Pages; 27 testes `pytest` no GitHub Actions a cada push | [`docs/`](docs/), [`tests/`](tests/) |
+
+## Visão geral do pipeline
+
+```mermaid
+flowchart LR
+    bruto[("noticias_brutas.json<br/>63 registros")] --> e1["Etapa 1<br/>Limpeza"]
+    e1 --> limpo[("noticias_limpas<br/>60 notícias")]
+    limpo --> e2["Etapa 2<br/>Embeddings E5"]
+    e2 --> e3["Etapa 3<br/>Busca semântica"]
+    e3 --> aval["Extra<br/>Avaliação da busca"]
+    limpo --> e4["Etapa 4<br/>Classificação TF-IDF"]
+    e2 -. bônus .-> e4
+    e4 --> prev[("previsoes.csv")]
+    aval --> pag["Painel<br/>docs/index.html"]
+    e4 --> pag
+    classDef etapa fill:#eef0ff,stroke:#615fff,color:#1f1f1f
+    classDef dado fill:#f5f5f5,stroke:#a3a3a3,color:#1f1f1f
+    class e1,e2,e3,e4,aval etapa
+    class bruto,limpo,prev,pag dado
 ```
-                                          ┌─→ Etapa 2: Embeddings ─→ Etapa 3: Busca semântica
-noticias_brutas.json → Etapa 1: Limpeza ──┤
-                                          └─→ Etapa 4: Classificação de temas (TF-IDF)
-```
 
-**Resumo dos resultados**
-
-| Etapa | Resultado |
-|---|---|
-| 1. Limpeza | 63 registros → **60 notícias limpas** (2 duplicatas e 1 registro vazio removidos; 135 linhas de boilerplate retiradas) |
-| 2. Embeddings | `intfloat/multilingual-e5-base` (768 dimensões, roda em CPU, sem chave de API) |
-| 3. Busca | top-3 por similaridade de cosseno; resultados em [`resultados/busca.md`](resultados/busca.md) |
-| 4. Classificação | TF-IDF (palavras + n-gramas de caracteres) + Regressão Logística. **F1-macro 0,76 ± 0,12** em validação cruzada aninhada (baseline: 0,14) |
-| Bônus | Embeddings E5 + Regressão Logística: **F1-macro 0,87 ± 0,10** na mesma CV aninhada (melhor que o TF-IDF em 15 de 20 folds) |
-| Extra: avaliação da busca | 12 consultas anotadas: a semântica vence TF-IDF, BM25 e a híbrida (**nDCG@5 0,85** contra 0,70 do TF-IDF) |
-| Extra: página e testes | Página estática interativa gerada pelo pipeline (GitHub Pages); testes `pytest` + CI no GitHub Actions |
-
----
+Um comando roda tudo, nesta ordem, e grava cada resultado em `dados/`, `resultados/`, `previsoes.csv` e `docs/`.
+Os números do painel e deste README saem desses arquivos.
 
 ## Como rodar
 
@@ -47,33 +83,33 @@ pip install -r requirements.txt
 python main.py
 ```
 
-A linha do `torch` é opcional: ela instala a versão só para CPU (~200 MB). Sem ela, o `pip` no Linux
-baixa a versão com CUDA, que traz vários GB de bibliotecas NVIDIA que este projeto não usa.
+> [!NOTE]
+> A linha do `torch` é opcional: ela instala a versão só para CPU (~200 MB). Sem ela, o `pip` no Linux baixa a
+> versão com CUDA, que traz vários GB de bibliotecas NVIDIA que este projeto não usa.
 
-Na primeira execução o modelo de embeddings (~1 GB) é baixado do Hugging Face Hub
-(público, sem token) e fica em cache. O pipeline completo leva de 3 a 10 minutos em CPU, quase todo na validação cruzada da Etapa 4. O número de processos paralelos da
-validação cruzada é 2 por padrão, para não pesar em máquinas com pouca memória (como WSL); para usar
-mais núcleos, defina a variável de ambiente `N_JOBS` (ex.: `N_JOBS=-1 python main.py`).
+Na primeira execução o modelo de embeddings (~1 GB) é baixado do Hugging Face Hub (público, sem token) e fica em
+cache. O pipeline completo leva de 3 a 10 minutos em CPU, quase todo na validação cruzada da Etapa 4. A validação
+cruzada usa 2 processos por padrão, para não pesar em máquinas com pouca memória (como WSL); para usar mais
+núcleos, defina `N_JOBS` (ex.: `N_JOBS=-1 python main.py`). Os resultados são determinísticos (sementes fixas).
 
-Outros comandos úteis:
+<details>
+<summary><b>Outros comandos úteis</b></summary>
 
 ```bash
 python main.py --sem-embeddings                 # só etapas 1 e 4 (não baixa o modelo)
 python -m src.etapa3_busca "sua consulta aqui"  # busca livre no corpus
 python -m src.etapa1_limpeza                    # qualquer etapa pode rodar isoladamente
-python -m src.gerar_pagina                      # só regenera a página docs/index.html
+python -m src.gerar_pagina                      # só regenera o painel docs/index.html
 pytest -q                                       # testes (rode main.py antes)
 ```
 
-Os resultados são determinísticos (sementes fixas).
+</details>
 
-## Estrutura
+<details>
+<summary><b>Estrutura do repositório</b></summary>
 
 ```
-├── main.py                       # roda as 4 etapas em sequência
-├── docs/                         # página de resultados (gerada; servida pelo GitHub Pages)
-│   ├── index.html
-│   └── vendor/                   # GSAP, copiado de src/pagina_assets (sem CDN)
+├── main.py                       # roda as 4 etapas em sequência e gera o painel
 ├── requirements.txt
 ├── previsoes.csv                 # Etapa 4: id, categoria_prevista, confianca
 ├── dados/
@@ -81,30 +117,36 @@ Os resultados são determinísticos (sementes fixas).
 │   ├── noticias_limpas.json/.csv # Etapa 1: corpus limpo
 │   └── registros_descartados.json# Etapa 1: o que foi removido e por quê
 ├── resultados/
-│   ├── busca.md                  # Etapa 3: top-3 de cada query (semântica x TF-IDF)
-│   ├── avaliacao_busca.md        # Extra: métricas da busca por método e por consulta
-│   ├── classificacao.md          # Etapa 4: métricas, matriz de confusão, erros
+│   ├── busca.md                  # Etapa 3: top-3 de cada consulta (semântica x TF-IDF)
+│   ├── avaliacao_busca.md/.json  # Extra: métricas da busca por método e por consulta
+│   ├── classificacao.md/.json    # Etapa 4: métricas, matriz de confusão, erros
 │   └── matriz_confusao.csv
-└── src/
-    ├── config.py                 # caminhos, modelo, queries
-    ├── texto.py                  # pré-processamento para TF-IDF (stopwords, acentos)
-    ├── etapa1_limpeza.py
-    ├── etapa2_embeddings.py
-    ├── etapa3_busca.py           # busca semântica, TF-IDF, BM25 e híbrida
-    ├── avaliacao_busca.py        # Extra: consultas anotadas + métricas
-    ├── gerar_pagina.py           # Extra: monta docs/index.html com os resultados
-    ├── pagina_template.html      # HTML/CSS/JS da página
-    ├── pagina_assets/            # fontes e GSAP servidos localmente (licenças em LICENCAS.md)
-    └── etapa4_classificacao.py
-├── tests/                        # pytest: limpeza, previsões, métricas, página
-└── .github/workflows/ci.yml      # CI: roda pipeline + testes a cada push (ver "Testes e CI/CD")
+├── src/
+│   ├── config.py                 # caminhos, modelo, consultas
+│   ├── texto.py                  # pré-processamento para TF-IDF (stopwords, acentos)
+│   ├── etapa1_limpeza.py
+│   ├── etapa2_embeddings.py
+│   ├── etapa3_busca.py           # busca semântica, TF-IDF, BM25 e híbrida
+│   ├── avaliacao_busca.py        # Extra: consultas anotadas + métricas
+│   ├── etapa4_classificacao.py
+│   ├── gerar_pagina.py           # Extra: monta docs/index.html com os resultados e o catálogo de testes
+│   ├── pagina_template.html      # HTML/CSS/JS do painel
+│   └── pagina_assets/            # fontes e GSAP servidos localmente (licenças em LICENCAS.md)
+├── docs/                         # painel gerado, servido pelo GitHub Pages
+│   ├── index.html
+│   ├── img/                      # capturas do painel e numeros.svg (cartões do README, gerados)
+│   └── vendor/                   # GSAP, copiado de src/pagina_assets (sem CDN)
+├── tests/                        # pytest: limpeza, previsões, métricas, BM25, painel
+└── .github/workflows/ci.yml      # CI: roda o pipeline e os testes a cada push
 ```
 
 Os embeddings (`dados/embeddings.npy`) não são versionados: são gerados pela Etapa 2.
 
+</details>
+
 ---
 
-## Etapa 1 — Limpeza e tratamento de texto
+## Etapa 1: limpeza e tratamento de texto
 
 ### O que encontrei nos dados
 
@@ -138,29 +180,31 @@ Inspecionei os 63 registros antes de escrever o código. Os problemas foram:
 | Duplicatas | mantida a publicação original (não replicada) | ver abaixo |
 | id 47 | descartado (menos de 10 palavras) | não há conteúdo para buscar nem classificar |
 
-Duas decisões merecem destaque:
+> [!IMPORTANT]
+> **O "Leia também" não é só ruído: ele contamina o conteúdo.** O link mais comum é
+> *"Dólar tem semana de forte oscilação com o cenário externo"*, presente em 10 notícias de inflação, juros,
+> emprego e contas públicas. Se ficasse no texto, uma busca por "dólar" traria essas notícias e o classificador
+> aprenderia que "dólar" aparece em qualquer tema.
 
-- **O "Leia também" não é só ruído: ele contamina o conteúdo.** O link mais comum é
-  *"Dólar tem semana de forte oscilação com o cenário externo"*, presente em 10 notícias de
-  inflação, juros, emprego e contas públicas. Se ficasse no texto, uma busca por "dólar"
-  traria essas notícias e o classificador aprenderia que "dólar" aparece em qualquer tema.
-- **Duplicatas vazariam informação na avaliação.** Se uma cópia fica no treino e a outra
-  no teste da validação cruzada, o modelo "acerta" porque já viu o texto. Na busca, a mesma
-  matéria ocuparia duas posições do top-3. A detecção é por título normalizado; também
-  verifiquei a similaridade TF-IDF entre todos os pares de textos (maior valor restante: 0,37),
-  então não há quase-duplicatas com título diferente.
+**Duplicatas vazariam informação na avaliação.** Se uma cópia fica no treino e a outra no teste da validação
+cruzada, o modelo "acerta" porque já viu o texto. Na busca, a mesma matéria ocuparia duas posições do top-3. A
+detecção é por título normalizado; também verifiquei a similaridade TF-IDF entre todos os pares de textos (maior
+valor restante: 0,37), então não há quase-duplicatas com título diferente.
 
-Os campos de metadados (`data`, `fonte`) estavam consistentes; da fonte só retirei o prefixo
-"Replicado de" (guardado na coluna booleana `replicado`). Cada registro limpo tem `texto` (corpo
-limpo) e `texto_completo` (título + corpo), que é o que os modelos usam, já que o título é o
-resumo mais denso da notícia. As notícias limpas têm entre 45 e 75 palavras (mediana 60).
+Os campos de metadados (`data`, `fonte`) estavam consistentes; da fonte só retirei o prefixo "Replicado de"
+(guardado na coluna booleana `replicado`). Cada registro limpo tem `texto` (corpo limpo) e `texto_completo`
+(título + corpo), que é o que os modelos usam, já que o título é o resumo mais denso da notícia. As notícias
+limpas têm entre 45 e 75 palavras (mediana 60).
 
-O que é removido fica registrado em `dados/registros_descartados.json`, e a etapa imprime um
-resumo das linhas de boilerplate retiradas, para que a limpeza seja auditável.
+O que é removido fica registrado em `dados/registros_descartados.json`, e a etapa imprime um resumo das linhas de
+boilerplate retiradas, para que a limpeza seja auditável. Cada tipo de sujeira descrito acima tem um caso de
+teste próprio (ver [Testes e CI/CD](#testes-e-cicd)).
+
+<p align="center"><img src="docs/img/painel-limpeza.png" alt="Seção de limpeza do painel: texto bruto com o que é removido riscado, ao lado do texto limpo" width="88%"></p>
 
 ---
 
-## Etapa 2 — Embeddings
+## Etapa 2: embeddings
 
 **Modelo escolhido: [`intfloat/multilingual-e5-base`](https://huggingface.co/intfloat/multilingual-e5-base)**
 
@@ -182,17 +226,18 @@ texto natural e se beneficia dele. O nome do modelo fica em `src/config.py` e po
 
 ---
 
-## Etapa 3 — Motor de busca semântico
+## Etapa 3: motor de busca semântico
 
-A consulta é codificada com o mesmo modelo e comparada a todos os documentos por similaridade de
-cosseno. Com 60 documentos a busca exata é instantânea; um índice aproximado (FAISS etc.) só faria
-sentido com milhares de documentos. Para cada query também calculo o top-3 de uma busca lexical
-TF-IDF, como referência para mostrar onde os embeddings acrescentam valor.
+A consulta é codificada com o mesmo modelo e comparada a todos os documentos por similaridade de cosseno. Com 60
+documentos a busca exata é instantânea; um índice aproximado (FAISS etc.) só faria sentido com milhares de
+documentos. Para cada consulta também calculo o top-3 de uma busca lexical TF-IDF, como referência para mostrar
+onde os embeddings acrescentam valor.
 
 Saída obtida com `python main.py` (scores de cosseno; tabelas completas, com o baseline TF-IDF, em
-`resultados/busca.md`):
+[`resultados/busca.md`](resultados/busca.md)):
 
-**"déficit fiscal e endividamento do governo"**
+<details open>
+<summary><b>"déficit fiscal e endividamento do governo"</b> · do enunciado</summary>
 
 | # | id | score | título | TF-IDF (comparação) |
 |---|---|---|---|---|
@@ -204,7 +249,10 @@ Os três são de Contas Públicas e relevantes; os dois métodos concordam. Falt
 *endividamento*: "Dívida bruta do governo geral sobe para 78,1% do PIB" (id 60) e "Despesa com juros
 da dívida pública" (id 1) seriam respostas igualmente boas e ficaram logo abaixo do top-3.
 
-**"queda da atividade industrial"**
+</details>
+
+<details>
+<summary><b>"queda da atividade industrial"</b> · do enunciado</summary>
 
 | # | id | score | título | TF-IDF (comparação) |
 |---|---|---|---|---|
@@ -218,7 +266,10 @@ algo que a busca lexical não encontra. O 3º é um **erro**: o IPA agropecuári
 indústria; o modelo se apoiou na ideia de "recuo". O TF-IDF erra de outro jeito: traz o IBC-Br
 (atividade em *expansão*) só pela palavra "atividade".
 
-**"valorização do dólar e impacto nas exportações"**
+</details>
+
+<details>
+<summary><b>"valorização do dólar e impacto nas exportações"</b> · do enunciado</summary>
 
 | # | id | score | título | TF-IDF (comparação) |
 |---|---|---|---|---|
@@ -228,11 +279,14 @@ indústria; o modelo se apoiou na ideia de "recuo". O TF-IDF erra de outro jeito
 
 Aqui a busca semântica mostra seu valor: o 1º lugar fala de **desvalorização do real**, que é a
 mesma coisa que valorização do dólar, sem conter a palavra "dólar" no título. O TF-IDF não encontra
-essa notícia. O 3º (balança comercial, com as exportações do mês) cobre a segunda metade da query.
+essa notícia. O 3º (balança comercial, com as exportações do mês) cobre a segunda metade da consulta.
 Nenhuma notícia do corpus trata dos dois assuntos juntos, então o top-3 mistura câmbio e comércio
 exterior, o que é razoável.
 
-**Query de minha escolha: "aumento do custo de vida das famílias"**
+</details>
+
+<details>
+<summary><b>"aumento do custo de vida das famílias"</b> · consulta de minha escolha</summary>
 
 Escolhi uma consulta em linguagem coloquial, sem nenhum termo técnico ("inflação", "IPCA", "preços"),
 para testar se o modelo entende o conceito.
@@ -248,7 +302,10 @@ alimentos), exatamente o que "custo de vida" significa. O 3º (custo da constru�
 parcial, puxado pela palavra "custo". O TF-IDF, sem os termos técnicos, se perde: traz o INCC pela
 palavra "custo" e o **PIB** pela palavra "famílias" (consumo das famílias), que não tem nada a ver.
 
-**Query extra: "sondagens de confiança da FGV"**
+</details>
+
+<details>
+<summary><b>"sondagens de confiança da FGV"</b> · consulta extra</summary>
 
 | # | id | score | título |
 |---|---|---|---|
@@ -258,6 +315,8 @@ palavra "custo" e o **PIB** pela palavra "famílias" (consumo das famílias), qu
 
 Os três são sondagens da FGV IBRE, de temas diferentes (Atividade, Inflação e uma sem categoria).
 Mostra que a busca recupera por *tipo de fonte/produto*, algo que a classificação por tema não captura.
+
+</details>
 
 **Observações gerais**
 
@@ -271,11 +330,13 @@ Mostra que a busca recupera por *tipo de fonte/produto*, algo que a classificaç
   custo de vida); a lexical é competitiva quando a consulta repete os termos das notícias (déficit
   fiscal). Isso motivou a busca híbrida da seção seguinte.
 
+<p align="center"><img src="docs/img/painel-busca.png" alt="Seção de busca do painel: console com as consultas anotadas, resultados com relevância e o mapa semântico das notícias" width="88%"></p>
+
 ### Extra: avaliação quantitativa da busca
 
-Comentar o top-3 "no olho" não diz se um método é melhor que outro. Para medir, anotei
-manualmente, para **12 consultas**, quais notícias são relevantes (2 = muito, 1 = parcialmente;
-lista em `src/avaliacao_busca.py`) e comparei quatro métodos:
+Comentar o top-3 "no olho" não diz se um método é melhor que outro. Para medir, anotei manualmente, para
+**12 consultas**, quais notícias são relevantes (2 = muito, 1 = parcialmente; lista em
+`src/avaliacao_busca.py`) e comparei quatro métodos:
 
 - **TF-IDF** e **BM25** (o ranking lexical clássico de motores de busca, implementado em ~20 linhas);
 - **Semântica** (E5, a da Etapa 3);
@@ -309,16 +370,17 @@ consultas em linguagem natural, como aqui, a semântica sozinha é a melhor esco
 precisaria dar peso menor ao BM25 ou entrar só quando a consulta tem termos raros (siglas, nomes
 de índices).
 
-**Limitação honesta:** fui eu que anotei a relevância, e as 5 primeiras consultas são as que eu já
-tinha visto. Por isso o arquivo `resultados/avaliacao_busca.md` traz também as métricas só das 7
-consultas novas, escritas depois e várias sem palavras em comum com as notícias ("pessoas sem
-trabalho", "preço da comida", "reforma dos impostos"). Com 12 consultas, diferenças pequenas entre
-métodos não são conclusivas; o valor do exercício é ter um **procedimento** de avaliação que passa a
-valer para qualquer mudança futura no motor (outro modelo, outro pré-processamento).
+> [!CAUTION]
+> **Limitação honesta:** fui eu que anotei a relevância, e as 5 primeiras consultas são as que eu já tinha
+> visto. Por isso [`resultados/avaliacao_busca.md`](resultados/avaliacao_busca.md) traz também as métricas só das
+> 7 consultas novas, escritas depois e várias sem palavras em comum com as notícias ("pessoas sem trabalho",
+> "preço da comida", "reforma dos impostos"). Com 12 consultas, diferenças pequenas entre métodos não são
+> conclusivas; o valor do exercício é ter um **procedimento** de avaliação que passa a valer para qualquer
+> mudança futura no motor (outro modelo, outro pré-processamento).
 
 ---
 
-## Etapa 4 — Classificação de temas
+## Etapa 4: classificação de temas
 
 ### Os dados
 
@@ -379,6 +441,8 @@ O modelo final é escolhido pela busca de hiperparâmetros em todas as 48 notíc
 (melhor score da grade) para 0,76 (aninhada) é o viés de seleção que a CV aninhada corrige.
 **A minha estimativa de desempenho real é F1 em torno de 0,70 a 0,80.**
 
+<p align="center"><img src="docs/img/painel-classificacao.png" alt="Seção de classificação do painel: F1-macro por modelo e comparação fold a fold entre TF-IDF e embeddings" width="88%"></p>
+
 ### Onde o modelo erra
 
 Previsões *leave-one-out* do modelo final (cada notícia prevista por um modelo treinado nas outras 47):
@@ -393,7 +457,8 @@ acurácia 0,708, F1-macro 0,702.
 | **Política Monetária** | 0 | 1 | 0 | 0 | **7** | 0 |
 | **Setor Externo e Câmbio** | 1 | 1 | 0 | 0 | 1 | **5** |
 
-Padrões dos 14 erros:
+<details>
+<summary><b>Padrões dos 14 erros</b></summary>
 
 1. **"Atividade Econômica" é a classe mais difícil (recall 3/8).** É um tema "guarda-chuva": PIB,
    indústria, serviços, agro, investimento. Cada notícia fala de um setor diferente, com vocabulário
@@ -414,6 +479,8 @@ Padrões dos 14 erros:
    Política Monetária).
 
 Lista completa de erros e termos de maior peso por classe em [`resultados/classificacao.md`](resultados/classificacao.md).
+
+</details>
 
 ### Previsões para as notícias sem categoria (`previsoes.csv`)
 
@@ -447,14 +514,15 @@ nas previsões leave-one-out,
 | ≥ 0,30 | 11 | 1,000 |
 
 Dez das 12 previsões estão acima de 0,25, faixa em que o modelo acertou ~93% fora da amostra.
-As duas abaixo disso merecem revisão humana:
 
-- **id 31, "Confiança do comércio cai"** → previsto **Inflação**, que eu acho errado. Pela lógica
-  do próprio acervo, a notícia irmã "Confiança da indústria sobe" está rotulada como
-  **Atividade Econômica**. O modelo provavelmente se apoiou em "consumidores" e "sondagem", que
-  aparecem na notícia de expectativa de inflação dos consumidores (rótulo Inflação).
-- **id 4, "Vendas no varejo avançam"** → Atividade Econômica, que considero correto, mas com
-  confiança baixa: não há nenhuma notícia de varejo no treino.
+> [!WARNING]
+> As duas previsões abaixo de 0,25 merecem revisão humana:
+> - **id 31, "Confiança do comércio cai"** → previsto **Inflação**, que eu acho errado. Pela lógica do próprio
+>   acervo, a notícia irmã "Confiança da indústria sobe" está rotulada como **Atividade Econômica**. O modelo
+>   provavelmente se apoiou em "consumidores" e "sondagem", que aparecem na notícia de expectativa de inflação
+>   dos consumidores (rótulo Inflação).
+> - **id 4, "Vendas no varejo avançam"** → Atividade Econômica, que considero correto, mas com confiança baixa:
+>   não há nenhuma notícia de varejo no treino.
 
 Como checagem adicional, li as 12 notícias e classifiquei manualmente: concordo com 11 das 12
 previsões (todas menos a 31). Duas são legitimamente ambíguas: a 37 (Fed e Copom, entre Política
@@ -507,25 +575,30 @@ um pouco mais "fáceis" que as rotuladas.
 
 ## Avaliação crítica
 
-**O que funcionou**
-
-- A inspeção manual antes do código: o "Leia também" e as duplicatas passariam despercebidos numa
-  limpeza genérica de HTML e prejudicariam as duas tarefas.
-- Classificador simples e interpretável: os termos de maior peso fazem sentido econômico
-  (Selic e Copom, primário e déficit, vagas e Caged, IPCA e preços).
-- Os embeddings: na busca, encontraram paráfrases que o TF-IDF não acha ("desvalorização do real"
-  para "valorização do dólar"); na classificação (bônus), superaram todas as variantes de TF-IDF.
-- A avaliação: CV aninhada e baselines dão um número honesto, e a probabilidade prevista
-  separa bem acertos de erros, o que permite usar o modelo com revisão humana nos casos incertos.
-
-**O que não funcionou tão bem**
-
-- Com 8 exemplos por classe, as diferenças entre modelos ficam dentro do ruído da estimativa.
-  A escolha do modelo final é razoável, mas não é "a melhor" com significância estatística.
-- Atividade Econômica é heterogênea demais para ser aprendida com 8 exemplos.
-- As probabilidades não são calibradas (calibrar exigiria mais dados).
-- A busca híbrida, que eu esperava que juntasse o melhor dos dois mundos, ficou abaixo da semântica
-  pura: com pesos iguais no RRF, os acertos por coincidência de palavra do BM25 atrapalham.
+<table>
+  <tr>
+    <th width="50%">O que funcionou</th>
+    <th width="50%">O que não funcionou tão bem</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <ul>
+        <li><b>A inspeção manual antes do código</b>: o "Leia também" e as duplicatas passariam despercebidos numa limpeza genérica de HTML e prejudicariam as duas tarefas.</li>
+        <li><b>Classificador simples e interpretável</b>: os termos de maior peso fazem sentido econômico (Selic e Copom, primário e déficit, vagas e Caged, IPCA e preços).</li>
+        <li><b>Os embeddings</b>: na busca, encontraram paráfrases que o TF-IDF não acha ("desvalorização do real" para "valorização do dólar"); na classificação (bônus), superaram todas as variantes de TF-IDF.</li>
+        <li><b>A avaliação</b>: CV aninhada e baselines dão um número honesto, e a probabilidade prevista separa bem acertos de erros, o que permite usar o modelo com revisão humana nos casos incertos.</li>
+      </ul>
+    </td>
+    <td valign="top">
+      <ul>
+        <li>Com 8 exemplos por classe, <b>as diferenças entre modelos ficam dentro do ruído</b> da estimativa. A escolha do modelo final é razoável, mas não é "a melhor" com significância estatística.</li>
+        <li><b>Atividade Econômica é heterogênea demais</b> para ser aprendida com 8 exemplos.</li>
+        <li><b>As probabilidades não são calibradas</b> (calibrar exigiria mais dados).</li>
+        <li><b>A busca híbrida</b>, que eu esperava que juntasse o melhor dos dois mundos, ficou abaixo da semântica pura: com pesos iguais no RRF, os acertos por coincidência de palavra do BM25 atrapalham.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 **O que eu faria com mais tempo**
 
@@ -539,56 +612,103 @@ um pouco mais "fáceis" que as rotuladas.
    estatístico; depois, testar uma híbrida com peso menor para o BM25 e reranking com um
    cross-encoder, sempre medidos com essas mesmas métricas.
 
-## Página de resultados (GitHub Pages)
+---
 
-O último passo do `main.py` gera `docs/index.html`: um único arquivo HTML com todos os números lidos
-dos resultados do pipeline (nada digitado à mão). As fontes vão embutidas no arquivo e a biblioteca de
-animação (GSAP) fica em `docs/vendor/`, então a página funciona sem internet e sem CDN, inclusive
-aberta direto do disco. Ela segue a ordem do enunciado, como um roteiro: cada etapa explica o que foi
-feito, mostra o resultado e fecha com um resumo do que ele significa. Nela dá para:
+## Painel de resultados (GitHub Pages)
 
+O último passo do `main.py` gera `docs/index.html`: um único arquivo HTML com todos os números lidos dos
+resultados do pipeline (nada digitado à mão). As fontes vão embutidas no arquivo e a biblioteca de animação (GSAP)
+fica em `docs/vendor/`, então o painel funciona sem internet e sem CDN, inclusive aberto direto do disco. Ele segue
+a ordem do enunciado, como um roteiro, e cada etapa fecha com um resumo do que o resultado significa.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/painel-resultados.png" alt="Quadro de resultados e entregáveis do painel"></td>
+    <td width="50%"><img src="docs/img/painel-testes.png" alt="Seção de testes e CI do painel"></td>
+  </tr>
+  <tr>
+    <td><b>Resultados e entregáveis</b><br><sub>Cada pedido do enunciado, o resultado e o arquivo onde ele está.</sub></td>
+    <td><b>Testes e CI</b><br><sub>O fluxo do GitHub Actions e cada caso de teste, lidos do código.</sub></td>
+  </tr>
+</table>
+
+No painel dá para:
+
+- ver, num quadro só, cada pedido do enunciado com o resultado e o arquivo de cada entrega;
 - comparar o HTML bruto e o texto limpo de qualquer notícia;
-- rodar as 12 consultas anotadas com cada método (TF-IDF, BM25, semântica, híbrida), ver a relevância
-  de cada resultado e navegar pelas notícias mais parecidas segundo os embeddings;
-- fazer consultas livres (com BM25 no navegador; a busca semântica de texto livre exige o modelo e
-  roda com `python -m src.etapa3_busca "consulta"`);
-- explorar a comparação de modelos, a matriz de confusão (clicando nas células para ver quais
-  notícias foram confundidas) e as previsões com a confiança de cada uma.
+- rodar as 12 consultas anotadas com cada método (TF-IDF, BM25, semântica, híbrida), ver a relevância de cada
+  resultado e navegar pelas notícias mais parecidas segundo os embeddings;
+- fazer consultas livres (com BM25 no navegador; a busca semântica de texto livre exige o modelo e roda com
+  `python -m src.etapa3_busca "consulta"`);
+- explorar a comparação de modelos, a matriz de confusão (clicando nas células para ver quais notícias foram
+  confundidas) e as previsões com a confiança de cada uma;
+- ver como o pipeline é testado: o fluxo do CI, lido do `ci.yml`, e os 27 casos de teste, lidos de `tests/`.
 
-A publicação está descrita em [Testes e CI/CD](#testes-e-cicd).
+---
 
 ## Testes e CI/CD
 
+```mermaid
+flowchart LR
+    push(["git push<br/>ou pull request"]) --> co["Checkout"]
+    co --> py["Python 3.12<br/>cache do pip"]
+    py --> dep["Dependências<br/>torch só CPU"]
+    dep --> pipe["main.py<br/>--sem-embeddings"]
+    pipe --> test["pytest -q<br/>27 testes"]
+    push -. branch main .-> pages(["GitHub Pages<br/>publica docs/"])
+    classDef passo fill:#eef0ff,stroke:#615fff,color:#1f1f1f
+    classDef ext fill:#f5f5f5,stroke:#a3a3a3,color:#1f1f1f
+    class co,py,dep,pipe,test passo
+    class push,pages ext
+```
+
 ### Integração contínua (CI)
 
-O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no GitHub Actions a cada push e a
-cada pull request:
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no GitHub Actions a cada push e a cada pull
+request:
 
 | Passo | O que faz |
 |---|---|
 | Ambiente | `ubuntu-latest`, Python 3.12, com cache do `pip` |
 | Dependências | instala o PyTorch só de CPU (bem menor que o padrão) e depois o `requirements.txt` + `pytest` |
-| Pipeline | `python main.py --sem-embeddings`: roda a limpeza (Etapa 1), a classificação (Etapa 4), grava o `previsoes.csv` e gera a página |
+| Pipeline | `python main.py --sem-embeddings`: roda a limpeza (Etapa 1), a classificação (Etapa 4), grava o `previsoes.csv` e gera o painel |
 | Testes | `pytest -q`: os 27 testes descritos abaixo |
 
-O CI pula a Etapa 2 de propósito: baixar o `multilingual-e5-base` (~1 GB) a cada push deixaria a
-execução lenta e dependente da rede. O que precisa dos embeddings (busca semântica, avaliação da
-busca e o bônus de classificação) foi verificado na execução completa local, descrita mais abaixo.
-A primeira execução no GitHub passou em cerca de 4 minutos; o selo no topo deste README mostra o
-estado da última.
+> [!NOTE]
+> O CI pula a Etapa 2 de propósito: baixar o `multilingual-e5-base` (~1 GB) a cada push deixaria a execução lenta
+> e dependente da rede. O que precisa dos embeddings (busca semântica, avaliação da busca e o bônus de
+> classificação) foi verificado na execução completa local, descrita mais abaixo. Uma execução no GitHub leva
+> cerca de 4 minutos; o selo no topo deste README mostra o estado da última.
 
 ### Publicação (CD)
 
-A página de resultados é publicada pelo GitHub Pages a partir da branch `main`, pasta `/docs`
+O painel é publicado pelo GitHub Pages a partir da branch `main`, pasta `/docs`
 (**Settings → Pages → Deploy from a branch**). Cada push na `main` atualiza o site automaticamente em
 <https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/>.
 
-O CI não sobrescreve a página: o `docs/index.html` versionado é o gerado pela execução completa, com
-os embeddings. Para atualizá-la, rode `python main.py` e faça commit de `docs/`.
+O CI não sobrescreve o painel: o `docs/index.html` versionado é o gerado pela execução completa, com os
+embeddings. Para atualizá-lo, rode `python main.py` e faça commit de `docs/`.
+
+### Como os testes foram construídos
+
+Os testes nasceram da inspeção dos dados, não de uma lista genérica:
+
+- **Limpeza (22 casos):** cada tipo de sujeira encontrado nas notícias (entidades nos dois formatos, tags inline,
+  scripts, os 7 formatos de data, "Leia também", "Fonte:", newsletter...) virou um caso de `parametrize`, com a
+  linha real tirada dos dados. Um caso a mais garante o contrário: uma frase real com data no meio não pode ser
+  apagada.
+- **Busca (3 casos):** as métricas (P@k, RR, nDCG@k) são conferidas contra valores calculados à mão, e as
+  relevâncias anotadas precisam apontar para notícias que existem.
+- **Entrega (1 caso):** o `previsoes.csv` é checado contra o enunciado: colunas, notícias cobertas e categorias.
+- **Painel (1 caso):** a página é gerada e conferida (dados injetados, nada de CDN, fontes embutidas).
+
+Nenhum teste baixa o modelo de linguagem, então a suíte roda em poucos segundos. Cada teste tem uma docstring
+dizendo o que garante; o painel lê essas docstrings para montar o catálogo de testes.
 
 ### Testes automáticos (`pytest`)
 
-São 27 testes em dois arquivos. Nenhum baixa o modelo de linguagem.
+<details>
+<summary><b>Os 27 testes, um a um</b></summary>
 
 | Arquivo | Teste | O que garante |
 |---|---|---|
@@ -601,26 +721,40 @@ São 27 testes em dois arquivos. Nenhum baixa o modelo de linguagem.
 | | `test_metricas` | P@k, reciprocal rank e nDCG@k batem com valores calculados à mão |
 | | `test_julgamentos_apontam_para_noticias_existentes` | Toda relevância anotada nas 12 consultas aponta para uma notícia que existe no corpus |
 | | `test_bm25_acha_termo_exato` | O BM25 encontra a notícia certa para uma consulta com termos exatos ("Caged vagas formais") |
-| | `test_pagina_gerada` | A página é gerada com os dados injetados, sem `</script>` vazando dos textos, com as fontes embutidas e o GSAP local (sem CDN) |
+| | `test_pagina_gerada` | O painel é gerado com os dados injetados, sem `</script>` vazando dos textos, com as fontes embutidas e o GSAP local (sem CDN) |
+
+</details>
 
 Para rodar localmente: `python main.py` (ou `--sem-embeddings`) e depois `pytest -q`.
 
 ### Verificações feitas além dos testes
 
-- **Execução completa local** (`python main.py`, com embeddings): terminou sem erros em cerca de 10
-  minutos no WSL, sem avisos do scikit-learn, e os números do `previsoes.csv` e de `resultados/` batem
-  com os citados neste README.
-- **Página de resultados:** revisada em capturas de tela no desktop (1440 px) e no celular (390 px),
-  com e sem animações, conferindo gráficos, rótulos sobrepostos e rolagem horizontal; o JavaScript roda
-  sem erros no console. A limpeza animada foi conferida contra o texto limpo nas 60 notícias.
-- **Publicação:** depois do primeiro push, a página respondeu no GitHub Pages com os arquivos de
-  `docs/vendor/` acessíveis, e a primeira execução do CI passou.
+- [x] **Execução completa local** (`python main.py`, com embeddings): terminou sem erros em cerca de 10 minutos no
+  WSL, sem avisos do scikit-learn, e os números do `previsoes.csv` e de `resultados/` batem com os citados neste
+  README.
+- [x] **Painel de resultados:** revisado em capturas de tela no computador (1440 px) e no celular (390 px), com e
+  sem animações, conferindo gráficos, rótulos sobrepostos e rolagem horizontal; o JavaScript roda sem erros no
+  console. A limpeza animada foi conferida contra o texto limpo nas 60 notícias.
+- [x] **Publicação:** depois do push, o painel respondeu no GitHub Pages com os arquivos de `docs/vendor/`
+  acessíveis, e o CI passou.
+
+---
 
 ## Como isso serviria ao FGV IBRE
 
-O IBRE publica dezenas de notas técnicas por mês. O mesmo pipeline, aplicado a esse acervo, permitiria
-(1) que pesquisadores achassem notas antigas por assunto, mesmo sem lembrar as palavras exatas
-("notas sobre desemprego de mulheres"); (2) etiquetar automaticamente cada nova publicação por tema,
-mandando para revisão humana só as de baixa confiança, como foi feito aqui com o limiar de 0,25; e
-(3) acompanhar quanto se publica sobre cada tema ao longo do tempo. A avaliação com consultas
-anotadas seria o primeiro passo antes de pôr qualquer versão em uso.
+O IBRE publica dezenas de notas técnicas por mês. O mesmo pipeline, aplicado a esse acervo, permitiria:
+
+1. **Busca por assunto:** pesquisadores achariam notas antigas mesmo sem lembrar as palavras exatas ("notas sobre
+   desemprego de mulheres").
+2. **Etiquetagem automática:** cada nova publicação receberia um tema, e só as de baixa confiança iriam para
+   revisão humana, como foi feito aqui com o limiar de 0,25.
+3. **Acompanhamento de temas:** daria para medir quanto se publica sobre cada tema ao longo do tempo.
+
+A avaliação com consultas anotadas seria o primeiro passo antes de pôr qualquer versão em uso.
+
+---
+
+<div align="center">
+<sub>Feito por <a href="https://github.com/lucas-romano-pacheco">Lucas Romano Pacheco</a> para o desafio técnico de
+Ciência de Dados do FGV IBRE. Dados fictícios fornecidos pelo desafio.</sub>
+</div>

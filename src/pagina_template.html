@@ -64,7 +64,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 6p
 .gh svg { width: 16px; height: 16px; fill: currentColor; }
 .progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--ind); transform-origin: 0 50%; transform: scaleX(0); }
 @media (max-width: 980px) { .nav-links { display: none; } }
-@media (max-width: 560px) { .brand .sub { display: none; } }
+@media (max-width: 1180px) { .brand .sub { display: none; } }
 
 /* ---------- topo */
 .hero { padding: 64px 0 40px; }
@@ -316,6 +316,97 @@ svg .gl { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 4; }
 .agree { color: var(--fg-3); font-size: 14px; }
 .disagree { color: var(--neg-ink); font-size: 14px; }
 
+/* resultados e entregáveis */
+.ledger { overflow: hidden; }
+.led-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.led-head h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.led-head p { margin: 2px 0 0; font-size: 14px; color: var(--fg-3); }
+.led-sum { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--fg-2); }
+.led-sum b { color: var(--fg); font-weight: 600; }
+.led-bar { display: flex; gap: 3px; width: 168px; }
+.led-bar i { flex: 1; height: 8px; border-radius: 3px; background: var(--ind); transform-origin: 0 50%; }
+.led-bar i.x { background: var(--ind-200); }
+.led { list-style: none; margin: 0; padding: 0; }
+.led li { display: grid; grid-template-columns: minmax(0, 4.3fr) minmax(0, 4fr) minmax(0, 3.7fr) 30px; grid-template-areas: "ped val arq go"; gap: 10px 26px; align-items: center; padding: 18px 20px; border-top: 1px solid var(--line); transition: background-color .15s; }
+.led li:first-child { border-top: 0; }
+.led li:hover { background: #fcfcfc; }
+.led .ped { grid-area: ped; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; }
+.led .ok { width: 22px; height: 22px; border-radius: 50%; background: var(--pos-50); color: var(--pos-ink); display: grid; place-items: center; margin-top: 1px; }
+.led .ok svg { width: 11px; height: 11px; }
+.led .tag { font-size: 12.5px; color: var(--fg-3); }
+.led .tag.x { color: var(--ind-ink); }
+.led .ped b { display: block; font-weight: 500; font-size: 15.5px; line-height: 1.38; color: var(--fg); margin-top: 1px; }
+.led .rv2 { grid-area: val; }
+.led .val { font-weight: 600; font-size: 30px; letter-spacing: -.025em; line-height: 1; white-space: nowrap; }
+.led .val small { font-size: 13.5px; font-weight: 400; color: var(--fg-3); letter-spacing: 0; margin-left: 6px; }
+.led .ctx { font-size: 13.5px; color: var(--fg-2); margin-top: 7px; line-height: 1.45; }
+.led .arqs { grid-area: arq; display: flex; flex-wrap: wrap; gap: 6px; }
+.file { display: inline-flex; align-items: center; gap: 6px; font: 12.5px var(--mono); color: var(--fg-2); background: var(--soft); border: 1px solid var(--line); border-radius: 7px; padding: 3px 8px; max-width: 100%; }
+.file:hover { text-decoration: none; color: var(--ind-ink); border-color: var(--ind-200); background: var(--ind-50); }
+.file svg { width: 12px; height: 12px; flex: none; }
+.file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.led .go { grid-area: go; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--fg-3); border: 1px solid var(--line-2); background: var(--card); }
+.led .go:hover { color: var(--ind-ink); border-color: var(--ind-200); text-decoration: none; }
+.led .go svg { width: 13px; height: 13px; }
+@media (max-width: 900px) {
+  .led li { grid-template-columns: minmax(0, 1fr) 30px; grid-template-areas: "ped go" "val val" "arq arq"; }
+  .led .rv2, .led .arqs { padding-left: 34px; }
+}
+
+/* testes e CI */
+.flow { --n: 6; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; padding: 22px 20px 22px; }
+.flow-line { position: absolute; top: 41px; height: 2px; background: var(--line-2); border-radius: 2px;
+  left: calc(20px + (100% - 40px - (var(--n) - 1) * 12px) / var(--n) / 2); right: calc(20px + (100% - 40px - (var(--n) - 1) * 12px) / var(--n) / 2); }
+.flow-line span { position: absolute; inset: 0; background: var(--ind); border-radius: 2px; transform-origin: 0 50%; }
+.fn { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.fn-dot { position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 600; font-size: 14px;
+  background: var(--ind); color: #fff; box-shadow: 0 0 0 5px var(--card); }
+.fn-dot svg { width: 16px; height: 16px; }
+.fn.ext .fn-dot { background: var(--card); color: var(--ind-ink); border: 1px solid var(--ind-200); }
+.fn-k { font-size: 12.5px; color: var(--fg-3); margin-top: 12px; }
+.fn h4 { margin: 2px 0 8px; font-size: 15px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+.fn code { font-size: 11.5px; line-height: 1.5; display: block; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+@media (max-width: 960px) {
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .flow-line { display: none; }
+  .fn:not(:last-child)::after { content: ""; position: absolute; left: 18px; top: 38px; bottom: -18px; width: 2px; background: var(--ind-200); }
+  .fn { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 14px; text-align: left; align-items: start; }
+  .fn > :not(.fn-dot) { grid-column: 2; }
+  .fn-dot { grid-row: 1 / span 3; }
+  .fn-k { margin-top: 0; }
+}
+.waf { display: grid; gap: 14px; }
+.waf-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
+.waf-row .lb { font-size: 14px; color: var(--fg-2); line-height: 1.3; }
+.waf-row .lb b { display: block; color: var(--fg); font-weight: 600; font-size: 22px; letter-spacing: -.02em; }
+.waf-cells { display: flex; flex-wrap: wrap; gap: 5px; }
+.wc { width: 28px; height: 28px; border-radius: 8px; border: 0; padding: 0; cursor: pointer; transition: box-shadow .15s, transform .15s var(--ease); }
+.wc.t0 { background: var(--ind); } .wc.t1 { background: var(--ind-300); }
+.wc.first { margin-left: 9px; } .wc.first:first-child { margin-left: 0; }
+.wc:hover { transform: translateY(-2px); }
+.wc.sel { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--fg); }
+@media (max-width: 560px) { .waf-row { grid-template-columns: minmax(0, 1fr); gap: 6px; } .waf-row .lb b { display: inline; font-size: 17px; margin-right: 6px; } .wc { width: 24px; height: 24px; } }
+.case { margin-top: 18px; border-top: 1px dashed var(--line-2); padding-top: 14px; min-height: 92px; }
+.case-n { font: 13px var(--mono); color: var(--ind-ink); overflow-wrap: anywhere; }
+.case-d { margin: 4px 0 8px; color: var(--fg-2); font-size: 15px; line-height: 1.5; }
+.case-c { font: 12.5px/1.7 var(--mono); background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; color: var(--fg); overflow-wrap: anywhere; }
+.case-c .arrow { color: var(--ind); padding: 0 6px; }
+.tcat td:first-child { white-space: nowrap; }
+.tcat .tn { font: 12.5px var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+.tcat .td { color: var(--fg-2); font-size: 14px; margin-top: 3px; }
+.tcat tr.sel td { background: var(--ind-50); }
+.tcat .nc { text-align: right; white-space: nowrap; }
+.tcat .et { display: none; }
+@media (max-width: 640px) { .tcat td:first-child, .tcat th:first-child { display: none; } .tcat .et { display: inline-block; margin-bottom: 6px; } }
+.tcat details { margin-top: 6px; }
+.tcat summary { cursor: pointer; color: var(--ind-ink); font-size: 13.5px; }
+.tcat details ul { margin: 6px 0 0; padding-left: 18px; font: 12px/1.7 var(--mono); color: var(--fg-2); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; font-size: 15px; line-height: 1.55; color: var(--fg-2); }
+.checks li b { color: var(--fg); font-weight: 500; }
+.checks .ok { width: 22px; height: 22px; border-radius: 50%; background: var(--pos-50); color: var(--pos-ink); display: grid; place-items: center; margin-top: 1px; }
+.checks .ok svg { width: 11px; height: 11px; }
+
 /* fechamento */
 .close { padding: 88px 0 96px; border-top: 1px solid var(--line); }
 .cmd { display: flex; align-items: stretch; margin: 26px 0 20px; max-width: 900px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
@@ -333,7 +424,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 <header class="nav"><div class="wrap">
   <a class="brand" href="#topo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4 3 3 5-6"/></svg></span>Painel de resultados<span class="sub">· Desafio FGV IBRE</span></a>
   <nav class="nav-links" aria-label="Seções">
-    <a href="#roteiro">Roteiro</a><a href="#limpeza">Limpeza</a><a href="#busca">Busca</a><a href="#avaliacao">Avaliação</a><a href="#classificacao">Classificação</a><a href="#previsoes">Previsões</a>
+    <a href="#resultados">Resultados</a><a href="#limpeza">Limpeza</a><a href="#busca">Busca</a><a href="#avaliacao">Avaliação</a><a href="#classificacao">Classificação</a><a href="#previsoes">Previsões</a><a href="#testes">Testes</a>
   </nav>
   <a class="gh" id="gh-nav" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   <div class="progress" id="progress"></div>
@@ -346,8 +437,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <p class="lead rv" id="lead"></p>
   <p class="byline rv" id="byline"></p>
   <div class="actions rv">
-    <a class="btn btn-dark" href="#roteiro">Ver o roteiro
+    <a class="btn btn-dark" href="#resultados">Ver os resultados
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
+    <a class="btn btn-line" href="#testes">Como foi testado</a>
     <a class="btn btn-line" id="gh-hero" href="#">Código no GitHub</a>
   </div>
   <div class="meta rv" id="meta"></div>
@@ -358,9 +450,27 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 <section class="sec" id="roteiro"><div class="wrap">
   <div class="sec-head">
     <h2>Roteiro da análise</h2>
-    <p class="sec-sub">O enunciado pede quatro etapas e uma entrega. Este painel segue a mesma ordem: cada parte explica o que foi feito, mostra o resultado e termina com um resumo do que ele significa. Clique numa etapa para ir direto a ela.</p>
+    <p class="sec-sub">O enunciado pede quatro etapas e uma entrega. Este painel segue a mesma ordem: cada parte explica o que foi feito, mostra o resultado e termina com um resumo do que ele significa. Antes das etapas há um quadro com todos os resultados; no fim, como o pipeline é testado. Clique numa etapa para ir direto a ela.</p>
   </div>
   <div class="road" id="road"></div>
+  <div class="next"><a href="#resultados"><span>Antes das etapas</span>Os resultados em uma tela<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+</div></section>
+
+<section class="sec" id="resultados"><div class="wrap">
+  <div class="sec-head">
+    <h2>Resultados e entregáveis</h2>
+    <p class="sec-sub" id="res-sub"></p>
+  </div>
+  <div class="card ledger">
+    <div class="led-head">
+      <div><h3>O que o enunciado pede e onde está cada entrega</h3><p>Cada linha leva à parte do painel que explica o resultado; os arquivos abrem no GitHub.</p></div>
+      <div class="led-sum" id="led-sum"></div>
+    </div>
+    <ol class="led" id="led"></ol>
+  </div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-res"></p></div></div>
+  <div class="next"><a href="#limpeza"><span>Primeira etapa</span>Limpeza dos textos<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
 </div></section>
 
 <section class="sec" id="limpeza"><div class="wrap">
@@ -526,6 +636,40 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <div class="card"><div class="tbl"><table class="prev" id="prev-table"></table></div></div>
   <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
     <div><h3>O que isso mostra</h3><p id="tk-prev"></p></div></div>
+  <div class="next"><a href="#testes"><span>Como foi verificado</span>Testes e CI<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+</div></section>
+
+<section class="sec" id="testes"><div class="wrap">
+  <div class="sec-head">
+    <h2><span class="n alt">+</span>Testes e CI: o pipeline conferido a cada push</h2>
+    <p class="sec-sub" id="testes-sub"></p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>O que roda no GitHub Actions</h3><p id="ci-sub"></p></div>
+    <div class="flow" id="flow"><div class="flow-line" aria-hidden="true"><span id="flow-fill"></span></div></div>
+  </div>
+  <div class="stats" id="t-stats"></div>
+  <div class="gap"></div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h"><h3>Cada quadrado é um caso de teste</h3><p>Agrupados pela etapa que protegem. Casos da mesma função de teste têm a mesma cor; clique num quadrado para ver o que ele confere.</p></div>
+      <div class="card-b">
+        <div class="waf" id="waf"></div>
+        <div class="case" id="case" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Verificado à mão, além dos testes</h3><p>O que não cabe num teste automático foi conferido antes de publicar.</p></div>
+      <div class="card-b"><ul class="checks" id="checks"></ul></div>
+    </div>
+  </div>
+  <div class="gap"></div>
+  <div class="card">
+    <div class="card-h"><h3>Catálogo dos testes</h3><p>Lido dos arquivos em <code>tests/</code>: o nome de cada função, a docstring e os casos de cada <code>parametrize</code>.</p></div>
+    <div class="card-b"><div class="tbl framed"><table class="tcat" id="tcat"></table></div></div>
+  </div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-testes"></p></div></div>
 </div></section>
 
 <section class="close"><div class="wrap">
@@ -590,6 +734,9 @@ const nConsultas = B ? Object.keys(B.julgamentos).length : 0;
 const emb = C && C.aninhada_embeddings;
 const foldsMelhor = emb ? emb.folds_f1.filter((v, i) => v > C.aninhada_tfidf.folds_f1[i] + 1e-9).length : 0;
 const prevAcima = C ? C.previsoes.filter((p) => p.confianca >= .25).length : 0;
+const T = D.testes || [], nCasos = T.reduce((a, t) => a + t.n, 0);
+const ICO_OK = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5.1"/></svg>`;
+const ICO_SETA = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
 
 // ---------- topo
 $("#lead").textContent = `Este painel apresenta, etapa por etapa, a solução do desafio técnico de Ciência de Dados: limpar ${D.n_brutos} notícias econômicas coletadas da web, representá-las com embeddings, construir uma busca semântica e treinar um classificador de temas. Cada número vem acompanhado da referência contra a qual foi medido.`;
@@ -600,6 +747,7 @@ $("#meta").innerHTML = [
   C && `<span><b>${C.classes.length}</b> temas</span>`,
   `<span>Modelo <b>${esc(D.modelo.split("/").pop())}</b></span>`,
   B && `<span><b>${nConsultas}</b> consultas anotadas</span>`,
+  T.length && `<span><b>${nCasos}</b> testes automáticos</span>`,
 ].filter(Boolean).join("");
 
 const linhas = [
@@ -1100,6 +1248,106 @@ else {
       <td><div class="conf"><div class="cbar"><span style="width:${p.confianca / maxC * 100}%"></span><em style="left:${.25 / maxC * 100}%" title="Limiar 0,25"></em></div><span class="cv">${fmt(p.confianca)}</span></div></td>
       ${temSeg ? `<td>${p.modelos_concordam ? '<span class="agree">Concorda</span>' : `<span class="disagree">${esc(p.previsao_embeddings)}</span>`}</td>` : ""}</tr>`).join("")}</tbody>`;
 }
+
+// ---------- resultados e entregáveis
+(function () {
+  const E = D.entregas || [], pedido = (e) => /^(Etapa|Entrega)/.test(e.tipo);
+  const nPed = E.filter(pedido).length, nExt = E.length - nPed, extras = (D.queries_extras || []).length;
+  const VAL = {
+    "Etapa 1|limpeza": [D.noticias.length, `de ${D.n_brutos} notícias`, `${D.descartes.length} registros descartados (duplicatas e texto vazio) e ${pct(ruido)} dos caracteres removidos como ruído.`],
+    "Etapa 2|busca": [D.mapa ? D.mapa.dim : "–", "dimensões", `Um vetor por notícia com o ${D.modelo.split("/").pop()}, em CPU e sem chave de API.`],
+    "Etapa 3|busca": [D.queries_obrigatorias.length + extras, "consultas", `${D.queries_obrigatorias.length} do enunciado e ${extras} escolhidas por mim, com o top-3 da semântica ao lado do TF-IDF.`],
+    "Extra|avaliacao": geral && [fmt(geral[SEM]["nDCG@5"]), "nDCG@5", `Contra ${fmt(geral["TF-IDF"]["nDCG@5"])} do TF-IDF, em ${nConsultas} consultas com relevância anotada à mão.`],
+    "Etapa 4|classificacao": C && [fmt(C.aninhada_tfidf.f1), `± ${fmt(C.aninhada_tfidf.f1_dp)} de F1-macro`, `Validação cruzada aninhada; o sorteio fica em ${fmt(baseAcaso.f1_macro)}.`],
+    "Bônus|classificacao": emb && [fmt(emb.f1), "de F1-macro", `Embeddings no lugar do TF-IDF, melhores em ${foldsMelhor} de ${emb.folds_f1.length} folds.`],
+    "Entrega|previsoes": C && [C.previsoes.length, "previsões", `${prevAcima} acima do limiar de confiança; ${C.previsoes.length - prevAcima} marcadas para revisão humana.`],
+    "Extra|testes": [nCasos, "casos de teste", "Rodam no GitHub Actions a cada push, sem baixar o modelo de linguagem."],
+  };
+  const link = (a) => `${repo}/${a.caminho.endsWith("/") ? "tree" : "blob"}/main/${a.caminho.replace(/\/$/, "")}`;
+  const icoArq = (a) => a.caminho.endsWith("/") ? `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M1 2.5h3.6l1 1.2H11v6.3H1z"/></svg>`
+    : `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 1h4.3L9.5 3.7V11h-7zM6.8 1v2.7h2.7"/></svg>`;
+  $("#res-sub").innerHTML = `O enunciado pede quatro etapas e o arquivo <code>previsoes.csv</code>. Tudo foi entregue, e o projeto vai além em ${nExt} pontos: a busca é medida com consultas anotadas, o classificador é comparado com embeddings e o pipeline tem testes automáticos. Este quadro é o resumo; as seções seguintes mostram como cada número foi obtido.`;
+  $("#led-sum").innerHTML = `<div class="led-bar" aria-hidden="true">${E.map((e) => `<i class="${pedido(e) ? "" : "x"}"></i>`).join("")}</div><span><b>${nPed}</b> pedidos e <b>${nExt}</b> extras entregues</span>`;
+  $("#led").innerHTML = E.map((e) => {
+    const v = VAL[`${e.tipo}|${e.secao}`] || ["✓", "", ""];
+    return `<li><div class="ped"><span class="ok">${ICO_OK}</span><div><span class="tag${pedido(e) ? "" : " x"}">${esc(e.tipo)}</span><b>${esc(e.pedido)}</b></div></div>
+      <div class="rv2"><div class="val">${v[0]}<small>${esc(v[1])}</small></div><div class="ctx">${esc(v[2])}</div></div>
+      <div class="arqs">${e.arquivos.map((a) => `<a class="file" href="${link(a)}" title="Abrir ${esc(a.caminho)} no GitHub">${icoArq(a)}<span>${esc(a.caminho)}</span></a>`).join("")}</div>
+      <a class="go" href="#${e.secao}" aria-label="Ver no painel: ${esc(e.pedido)}">${ICO_SETA}</a></li>`;
+  }).join("");
+  $("#tk-res").innerHTML = `<b>Todas as entregas estão versionadas no repositório</b>, e os números deste quadro são lidos dos mesmos arquivos. Para conferir, basta abrir o arquivo de cada linha ou rodar <code>python main.py</code>, que regenera tudo com as mesmas sementes.`;
+  quandoVisivel($("#led"), () => { if (!MOV) return;
+    G.from("#led li", {y: 12, opacity: 0, duration: .6, ease: "power3.out", stagger: .06, clearProps: "all"});
+    G.from("#led .ok", {scale: 0, duration: .5, ease: "back.out(2)", stagger: .06, delay: .15});
+    G.from(".led-bar i", {scaleX: 0, duration: .4, ease: "power2.out", stagger: .06}); });
+})();
+
+// ---------- testes e CI
+(function () {
+  if (!T.length) { $("#testes").classList.add("hidden"); return; }
+  const ETAPAS = ["Limpeza", "Busca", "Classificação", "Página", "Outros"];
+  const grupos = ETAPAS.map((e) => [e, T.filter((t) => t.etapa === e)]).filter(([, ts]) => ts.length);
+  const nCasosDe = (ts) => ts.reduce((a, t) => a + t.n, 0);
+  const nArqs = new Set(T.map((t) => t.arquivo)).size, nLimp = nCasosDe(T.filter((t) => t.etapa === "Limpeza"));
+  const caso = (c) => Array.isArray(c) ? `${esc(c[0])}<span class="arrow">→</span>${esc(c[1])}` : esc(c);
+  $("#testes-sub").innerHTML = `Os testes nasceram da inspeção dos dados. Cada tipo de sujeira que encontrei nas notícias virou um caso de teste da limpeza, as métricas da busca são conferidas contra contas feitas à mão e a entrega final é checada contra o enunciado. São <b>${nCasos} casos em ${T.length} funções</b>, e nenhum baixa o modelo de linguagem, então todos rodam em segundos.`;
+
+  // fluxo do CI, lido do ci.yml
+  const TIT = {"actions/checkout": ["Baixa o código", "actions/checkout"], "actions/setup-python": ["Prepara o Python", null]};
+  const passos = D.ci.map((p, i) => {
+    const base = p.nome.split("@")[0], t = TIT[base];
+    const nome = t ? t[0] : p.nome === "Testes" ? `Testes (${nCasos} casos)` : p.nome.replace(/\s*\(.*\)$/, "");
+    const curto = (r) => r.replace(/^pip install torch --index-url \S+/, "torch só CPU").replace(/^pip install -r (\S+) (\S+)$/, "$1 + $2");
+    const cmds = p.run.length ? p.run.map(curto) : [t && t[1] || p.nome];
+    return {k: `Passo ${i + 1}`, n: i + 1, t: nome, code: cmds};
+  });
+  const ICO_PUSH = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M1.5 8h3.9M10.6 8h3.9"/></svg>`;
+  const ICO_WEB = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c2 2.2 2 10.2 0 12.4M8 1.8c-2 2.2-2 10.2 0 12.4"/></svg>`;
+  const nos = [{k: "Gatilho", ico: ICO_PUSH, t: "Push ou pull request", code: ["git push"], ext: true}, ...passos,
+    {k: "Publicação", ico: ICO_WEB, t: "GitHub Pages publica a página", code: ["main · pasta docs/"], ext: true}];
+  const flow = $("#flow"); flow.style.setProperty("--n", nos.length);
+  flow.insertAdjacentHTML("beforeend", nos.map((n) => `<div class="fn${n.ext ? " ext" : ""}"><span class="fn-dot">${n.ico || n.n}</span><span class="fn-k">${esc(n.k)}</span><h4>${esc(n.t)}</h4>${n.code.map((c) => `<code>${esc(c)}</code>`).join("")}</div>`).join(""));
+  $("#ci-sub").innerHTML = `O workflow <code>.github/workflows/ci.yml</code> roda a cada push e pull request. Ele pula a Etapa 2 de propósito: baixar o modelo de cerca de 1 GB em toda execução deixaria o CI lento e dependente da rede; a busca semântica e o bônus foram conferidos na execução completa local. <a href="${repo}/actions">Ver as execuções no GitHub</a>.`;
+  quandoVisivel(flow, () => { if (!MOV) return;
+    if (!matchMedia("(max-width: 960px)").matches) G.fromTo("#flow-fill", {scaleX: 0}, {scaleX: 1, duration: 1.8, ease: "power1.inOut"});
+    G.from("#flow .fn", {opacity: 0, y: 10, duration: .5, ease: "power3.out", stagger: 1.8 / nos.length});
+    G.from("#flow .fn-dot", {scale: .6, duration: .5, ease: "back.out(2.2)", stagger: 1.8 / nos.length}); });
+
+  $("#t-stats").innerHTML = [
+    [nCasos, `casos de teste em ${T.length} funções e ${nArqs} arquivos, rodados com <code>pytest -q</code>.`],
+    [nLimp, "casos só para a limpeza: uma regra por tipo de sujeira encontrada, e um caso que confere que uma frase real com data não é apagada por engano."],
+    [D.ci.length, "passos no GitHub Actions, do checkout aos testes, a cada push e pull request."],
+  ].map(([v, l]) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // waffle: um quadrado por caso
+  $("#waf").innerHTML = grupos.map(([e, ts]) => `<div class="waf-row"><div class="lb"><b>${nCasosDe(ts)}</b>${esc(e)}</div><div class="waf-cells">${
+    ts.map((t, ti) => { const gi = T.indexOf(t);
+      return Array.from({length: t.n}, (_, k) => `<button type="button" class="wc t${ti % 2}${k === 0 ? " first" : ""}" data-t="${gi}" data-k="${k}" aria-label="${esc(t.nome)}, caso ${k + 1} de ${t.n}" data-tip="${esc(`<b>${esc(t.nome)}</b>${t.casos[k] != null ? `<br>${caso(t.casos[k])}` : ""}`)}"></button>`).join(""); }).join("")}</div></div>`).join("");
+  function mostrarCaso(gi, k) {
+    const t = T[gi], c = t.casos[k];
+    $$("#waf .wc").forEach((b) => b.classList.toggle("sel", +b.dataset.t === gi && +b.dataset.k === k));
+    $$("#tcat tbody tr").forEach((tr) => tr.classList.toggle("sel", +tr.dataset.t === gi));
+    $("#case").innerHTML = `<div class="case-n">tests/${esc(t.arquivo)} · ${esc(t.nome)}${t.n > 1 ? ` · caso ${k + 1} de ${t.n}` : ""}</div><p class="case-d">${esc(t.doc)}</p>${c != null ? `<div class="case-c">${caso(c)}</div>` : ""}`;
+  }
+  $("#waf").addEventListener("click", (e) => { const b = e.target.closest(".wc"); if (b) mostrarCaso(+b.dataset.t, +b.dataset.k); });
+  quandoVisivel($("#waf"), () => { if (MOV) G.from("#waf .wc", {scale: 0, duration: .4, ease: "back.out(2)", stagger: .025}); });
+
+  $("#checks").innerHTML = [
+    `<b>Execução completa local</b>, com embeddings: o pipeline terminou sem erros nem avisos do scikit-learn, e os números do README batem com os de <code>resultados/</code>.`,
+    `<b>Esta página</b> foi revisada em telas de computador e de celular, com e sem animações, conferindo gráficos, rótulos e rolagem; o JavaScript roda sem erros no console.`,
+    `<b>A limpeza animada</b> da primeira etapa foi conferida contra o texto limpo nas ${D.noticias.length} notícias.`,
+    `<b>A publicação</b>: depois do push, a página respondeu no GitHub Pages com as bibliotecas locais acessíveis, e o CI passou.`,
+    `<b>Reprodutibilidade</b>: as sementes são fixas, então rodar <code>python main.py</code> de novo gera os mesmos números.`,
+  ].map((l) => `<li><span class="ok">${ICO_OK}</span><span>${l}</span></li>`).join("");
+
+  $("#tcat").innerHTML = `<thead><tr><th>Etapa</th><th>Teste e o que ele garante</th><th style="text-align:right">Casos</th></tr></thead><tbody>${
+    T.map((t, gi) => `<tr data-t="${gi}"><td><span class="badge b-cat">${esc(t.etapa)}</span></td><td><span class="badge b-cat et">${esc(t.etapa)}</span><div class="tn">${esc(t.nome)}</div><div class="td">${esc(t.doc)}</div>${
+      t.casos.length ? `<details><summary>Ver os ${t.n} casos</summary><ul>${t.casos.map((c) => `<li>${caso(c)}</li>`).join("")}</ul></details>` : ""}</td><td class="nc">${t.n}</td></tr>`).join("")}</tbody>`;
+  const bp = T.findIndex((t) => t.nome === "test_boilerplate_removido");
+  mostrarCaso(bp >= 0 ? bp : 0, bp >= 0 ? 7 : 0);
+
+  $("#tk-testes").innerHTML = `<b>Os testes guardam as decisões que deram mais trabalho para descobrir.</b> Se uma mudança numa regra da limpeza passar a apagar uma frase real, ou se o <code>previsoes.csv</code> deixar de cobrir as notícias sem tema, o CI falha no push seguinte, antes de a mudança chegar a esta página.`;
+})();
 
 // ---------- fechamento
 $("#close-sub").innerHTML = `Os números deste painel são lidos dos arquivos que o pipeline grava em <code>resultados/</code>; nada foi digitado à mão. Os resultados são determinísticos (sementes fixas), e os testes rodam no GitHub Actions a cada push. A metodologia completa e a avaliação crítica, inclusive o que não funcionou, estão no README.`;
