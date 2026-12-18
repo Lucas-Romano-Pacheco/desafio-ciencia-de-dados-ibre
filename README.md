@@ -2,7 +2,7 @@
 
 Mini motor de busca semântico e classificador de temas para notícias econômicas.
 
-![CI](../../actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/Lucas-Romano-Pacheco/desafio-ciencia-de-dados-ibre/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-Romano-Pacheco/desafio-ciencia-de-dados-ibre/actions/workflows/ci.yml)
 
 **Além do pedido:** a busca é avaliada com números (12 consultas com relevância anotada, MRR e
 nDCG) e comparada com BM25 e com uma busca híbrida; o pipeline gera uma **página interativa de
@@ -71,7 +71,9 @@ Os resultados são determinísticos (sementes fixas).
 
 ```
 ├── main.py                       # roda as 4 etapas em sequência
-├── docs/index.html               # página de resultados (gerada; servida pelo GitHub Pages)
+├── docs/                         # página de resultados (gerada; servida pelo GitHub Pages)
+│   ├── index.html
+│   └── vendor/                   # GSAP, copiado de src/pagina_assets (sem CDN)
 ├── requirements.txt
 ├── previsoes.csv                 # Etapa 4: id, categoria_prevista, confianca
 ├── dados/
@@ -91,10 +93,11 @@ Os resultados são determinísticos (sementes fixas).
     ├── etapa3_busca.py           # busca semântica, TF-IDF, BM25 e híbrida
     ├── avaliacao_busca.py        # Extra: consultas anotadas + métricas
     ├── gerar_pagina.py           # Extra: monta docs/index.html com os resultados
-    ├── pagina_template.html      # HTML/CSS/JS da página (sem dependências externas)
+    ├── pagina_template.html      # HTML/CSS/JS da página
+    ├── pagina_assets/            # fontes e GSAP servidos localmente (licenças em LICENCAS.md)
     └── etapa4_classificacao.py
-├── tests/                        # pytest: limpeza, previsões, métricas
-└── .github/workflows/ci.yml      # roda pipeline + testes a cada push
+├── tests/                        # pytest: limpeza, previsões, métricas, página
+└── .github/workflows/ci.yml      # CI: roda pipeline + testes a cada push (ver "Testes e CI/CD")
 ```
 
 Os embeddings (`dados/embeddings.npy`) não são versionados: são gerados pela Etapa 2.
@@ -538,8 +541,11 @@ um pouco mais "fáceis" que as rotuladas.
 
 ## Página de resultados (GitHub Pages)
 
-O último passo do `main.py` gera `docs/index.html`: um único arquivo HTML, sem bibliotecas externas,
-com todos os números lidos dos resultados do pipeline (nada digitado à mão). Nele dá para:
+O último passo do `main.py` gera `docs/index.html`: um único arquivo HTML com todos os números lidos
+dos resultados do pipeline (nada digitado à mão). As fontes vão embutidas no arquivo e a biblioteca de
+animação (GSAP) fica em `docs/vendor/`, então a página funciona sem internet e sem CDN, inclusive
+aberta direto do disco. Ela segue a ordem do enunciado, como um roteiro: cada etapa explica o que foi
+feito, mostra o resultado e fecha com um resumo do que ele significa. Nela dá para:
 
 - comparar o HTML bruto e o texto limpo de qualquer notícia;
 - rodar as 12 consultas anotadas com cada método (TF-IDF, BM25, semântica, híbrida), ver a relevância
@@ -549,8 +555,66 @@ com todos os números lidos dos resultados do pipeline (nada digitado à mão). 
 - explorar a comparação de modelos, a matriz de confusão (clicando nas células para ver quais
   notícias foram confundidas) e as previsões com a confiança de cada uma.
 
-Para publicar: no GitHub, **Settings → Pages → Build and deployment → Deploy from a branch**, branch
-`main`, pasta `/docs`. Em um ou dois minutos a página fica em `https://<usuario>.github.io/<repositorio>/`.
+A publicação está descrita em [Testes e CI/CD](#testes-e-cicd).
+
+## Testes e CI/CD
+
+### Integração contínua (CI)
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no GitHub Actions a cada push e a
+cada pull request:
+
+| Passo | O que faz |
+|---|---|
+| Ambiente | `ubuntu-latest`, Python 3.12, com cache do `pip` |
+| Dependências | instala o PyTorch só de CPU (bem menor que o padrão) e depois o `requirements.txt` + `pytest` |
+| Pipeline | `python main.py --sem-embeddings`: roda a limpeza (Etapa 1), a classificação (Etapa 4), grava o `previsoes.csv` e gera a página |
+| Testes | `pytest -q`: os 27 testes descritos abaixo |
+
+O CI pula a Etapa 2 de propósito: baixar o `multilingual-e5-base` (~1 GB) a cada push deixaria a
+execução lenta e dependente da rede. O que precisa dos embeddings (busca semântica, avaliação da
+busca e o bônus de classificação) foi verificado na execução completa local, descrita mais abaixo.
+A primeira execução no GitHub passou em cerca de 4 minutos; o selo no topo deste README mostra o
+estado da última.
+
+### Publicação (CD)
+
+A página de resultados é publicada pelo GitHub Pages a partir da branch `main`, pasta `/docs`
+(**Settings → Pages → Deploy from a branch**). Cada push na `main` atualiza o site automaticamente em
+<https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/>.
+
+O CI não sobrescreve a página: o `docs/index.html` versionado é o gerado pela execução completa, com
+os embeddings. Para atualizá-la, rode `python main.py` e faça commit de `docs/`.
+
+### Testes automáticos (`pytest`)
+
+São 27 testes em dois arquivos. Nenhum baixa o modelo de linguagem.
+
+| Arquivo | Teste | O que garante |
+|---|---|---|
+| `tests/test_limpeza.py` | `test_html_e_entidades` (6 casos) | Entidades nomeadas (`&ccedil;`) e numéricas (`&#231;`) viram acentos; tags inline não quebram a frase; `&nbsp;` e espaços repetidos são normalizados; scripts e comentários HTML somem |
+| | `test_boilerplate_removido` (13 casos) | Cada tipo de lixo de portal encontrado nos dados (bylines, datas soltas, "Leia também", "Fonte:", "Publicidade", newsletter, botões de compartilhar, direitos reservados) é removido, e só ele |
+| | `test_frase_com_data_no_meio_nao_e_removida` | Uma frase real com data no meio ("Em 31/10/2024 o Copom...") não é confundida com lixo |
+| | `test_corpus_limpo` | O corpus final tem 60 notícias, sem as 2 duplicatas e o registro vazio (ids 32, 47 e 52), com 12 sem categoria e nenhum resto de HTML, entidade ou boilerplate |
+| | `test_json_valido_sem_nan` | O JSON limpo é válido e não tem `NaN` (que quebraria leitores de JSON estritos) |
+| `tests/test_classificacao_e_busca.py` | `test_previsoes_csv` | O `previsoes.csv` tem as colunas pedidas, prevê exatamente as notícias sem categoria e só usa as 6 categorias válidas |
+| | `test_metricas` | P@k, reciprocal rank e nDCG@k batem com valores calculados à mão |
+| | `test_julgamentos_apontam_para_noticias_existentes` | Toda relevância anotada nas 12 consultas aponta para uma notícia que existe no corpus |
+| | `test_bm25_acha_termo_exato` | O BM25 encontra a notícia certa para uma consulta com termos exatos ("Caged vagas formais") |
+| | `test_pagina_gerada` | A página é gerada com os dados injetados, sem `</script>` vazando dos textos, com as fontes embutidas e o GSAP local (sem CDN) |
+
+Para rodar localmente: `python main.py` (ou `--sem-embeddings`) e depois `pytest -q`.
+
+### Verificações feitas além dos testes
+
+- **Execução completa local** (`python main.py`, com embeddings): terminou sem erros em cerca de 10
+  minutos no WSL, sem avisos do scikit-learn, e os números do `previsoes.csv` e de `resultados/` batem
+  com os citados neste README.
+- **Página de resultados:** revisada em capturas de tela no desktop (1440 px) e no celular (390 px),
+  com e sem animações, conferindo gráficos, rótulos sobrepostos e rolagem horizontal; o JavaScript roda
+  sem erros no console. A limpeza animada foi conferida contra o texto limpo nas 60 notícias.
+- **Publicação:** depois do primeiro push, a página respondeu no GitHub Pages com os arquivos de
+  `docs/vendor/` acessíveis, e a primeira execução do CI passou.
 
 ## Como isso serviria ao FGV IBRE
 
