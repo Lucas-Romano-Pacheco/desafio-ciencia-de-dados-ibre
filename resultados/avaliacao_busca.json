@@ -1,0 +1,2557 @@
+{
+ "metodos": [
+  "TF-IDF",
+  "BM25",
+  "Semântica (E5)",
+  "Híbrida (E5 + BM25, RRF)"
+ ],
+ "metricas": [
+  "P@3",
+  "MRR",
+  "nDCG@5"
+ ],
+ "n_ja_vistas": 5,
+ "julgamentos": {
+  "déficit fiscal e endividamento do governo": {
+   "40": 2,
+   "39": 2,
+   "60": 2,
+   "1": 2,
+   "57": 1,
+   "27": 1,
+   "17": 1,
+   "54": 1
+  },
+  "queda da atividade industrial": {
+   "48": 2,
+   "63": 1
+  },
+  "valorização do dólar e impacto nas exportações": {
+   "6": 2,
+   "22": 2,
+   "24": 1,
+   "18": 1,
+   "45": 1,
+   "61": 1,
+   "7": 1
+  },
+  "aumento do custo de vida das famílias": {
+   "58": 2,
+   "51": 2,
+   "9": 2,
+   "20": 2,
+   "56": 1,
+   "26": 1,
+   "41": 1,
+   "42": 1,
+   "8": 1
+  },
+  "sondagens de confiança da FGV": {
+   "19": 2,
+   "31": 2,
+   "8": 1,
+   "41": 1,
+   "15": 1
+  },
+  "decisões do Copom sobre a taxa básica de juros": {
+   "12": 2,
+   "46": 2,
+   "3": 1,
+   "5": 1,
+   "14": 1,
+   "37": 1,
+   "16": 1
+  },
+  "geração de empregos com carteira assinada": {
+   "53": 2,
+   "2": 2,
+   "33": 1,
+   "63": 1,
+   "10": 1
+  },
+  "pessoas sem trabalho": {
+   "33": 2,
+   "62": 2,
+   "28": 2,
+   "10": 1
+  },
+  "comércio exterior com a China": {
+   "45": 2,
+   "18": 2,
+   "24": 1
+  },
+  "preço da comida": {
+   "51": 2,
+   "56": 2,
+   "42": 2,
+   "15": 1,
+   "20": 1
+  },
+  "reforma dos impostos": {
+   "35": 2,
+   "25": 1
+  },
+  "Banco Central intervém no mercado de câmbio": {
+   "61": 2,
+   "7": 2,
+   "6": 1,
+   "22": 1
+  }
+ },
+ "geral": {
+  "TF-IDF": {
+   "P@3": 0.6667,
+   "MRR": 0.8806,
+   "nDCG@5": 0.7008
+  },
+  "BM25": {
+   "P@3": 0.6389,
+   "MRR": 0.8806,
+   "nDCG@5": 0.6888
+  },
+  "Semântica (E5)": {
+   "P@3": 0.8333,
+   "MRR": 1.0,
+   "nDCG@5": 0.8496
+  },
+  "Híbrida (E5 + BM25, RRF)": {
+   "P@3": 0.7222,
+   "MRR": 0.9444,
+   "nDCG@5": 0.7354
+  }
+ },
+ "novas": {
+  "TF-IDF": {
+   "P@3": 0.5714,
+   "MRR": 0.7952,
+   "nDCG@5": 0.6535
+  },
+  "BM25": {
+   "P@3": 0.5238,
+   "MRR": 0.7952,
+   "nDCG@5": 0.6459
+  },
+  "Semântica (E5)": {
+   "P@3": 0.7619,
+   "MRR": 1.0,
+   "nDCG@5": 0.8178
+  },
+  "Híbrida (E5 + BM25, RRF)": {
+   "P@3": 0.619,
+   "MRR": 0.9048,
+   "nDCG@5": 0.7228
+  }
+ },
+ "por_consulta": [
+  {
+   "método": "TF-IDF",
+   "consulta": "déficit fiscal e endividamento do governo",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.8437
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "queda da atividade industrial",
+   "nova": false,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.9328
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "valorização do dólar e impacto nas exportações",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9355
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "aumento do custo de vida das famílias",
+   "nova": false,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.1858
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "sondagens de confiança da FGV",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9377
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "decisões do Copom sobre a taxa básica de juros",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.7767
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "geração de empregos com carteira assinada",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.6652
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "pessoas sem trabalho",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.8296
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "comércio exterior com a China",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 0.5,
+   "nDCG@5": 0.5662
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "preço da comida",
+   "nova": true,
+   "P@3": 0.0,
+   "MRR": 0.0667,
+   "nDCG@5": 0.0
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "reforma dos impostos",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 1.0
+  },
+  {
+   "método": "TF-IDF",
+   "consulta": "Banco Central intervém no mercado de câmbio",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.737
+  },
+  {
+   "método": "BM25",
+   "consulta": "déficit fiscal e endividamento do governo",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.7522
+  },
+  {
+   "método": "BM25",
+   "consulta": "queda da atividade industrial",
+   "nova": false,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.9328
+  },
+  {
+   "método": "BM25",
+   "consulta": "valorização do dólar e impacto nas exportações",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9355
+  },
+  {
+   "método": "BM25",
+   "consulta": "aumento do custo de vida das famílias",
+   "nova": false,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.1858
+  },
+  {
+   "método": "BM25",
+   "consulta": "sondagens de confiança da FGV",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9377
+  },
+  {
+   "método": "BM25",
+   "consulta": "decisões do Copom sobre a taxa básica de juros",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.7767
+  },
+  {
+   "método": "BM25",
+   "consulta": "geração de empregos com carteira assinada",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.6652
+  },
+  {
+   "método": "BM25",
+   "consulta": "pessoas sem trabalho",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.7991
+  },
+  {
+   "método": "BM25",
+   "consulta": "comércio exterior com a China",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 0.5,
+   "nDCG@5": 0.5662
+  },
+  {
+   "método": "BM25",
+   "consulta": "preço da comida",
+   "nova": true,
+   "P@3": 0.0,
+   "MRR": 0.0667,
+   "nDCG@5": 0.0
+  },
+  {
+   "método": "BM25",
+   "consulta": "reforma dos impostos",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 1.0
+  },
+  {
+   "método": "BM25",
+   "consulta": "Banco Central intervém no mercado de câmbio",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.7144
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "déficit fiscal e endividamento do governo",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.8481
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "queda da atividade industrial",
+   "nova": false,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 1.0
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "valorização do dólar e impacto nas exportações",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.8684
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "aumento do custo de vida das famílias",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.8653
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "sondagens de confiança da FGV",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.8885
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "decisões do Copom sobre a taxa básica de juros",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9578
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "geração de empregos com carteira assinada",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.855
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "pessoas sem trabalho",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.5129
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "comércio exterior com a China",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9514
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "preço da comida",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9686
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "reforma dos impostos",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.9639
+  },
+  {
+   "método": "Semântica (E5)",
+   "consulta": "Banco Central intervém no mercado de câmbio",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.5152
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "déficit fiscal e endividamento do governo",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.7043
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "queda da atividade industrial",
+   "nova": false,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.9639
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "valorização do dólar e impacto nas exportações",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 1.0
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "aumento do custo de vida das famílias",
+   "nova": false,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.2021
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "sondagens de confiança da FGV",
+   "nova": false,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.8955
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "decisões do Copom sobre a taxa básica de juros",
+   "nova": true,
+   "P@3": 1.0,
+   "MRR": 1.0,
+   "nDCG@5": 0.9578
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "geração de empregos com carteira assinada",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.8409
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "pessoas sem trabalho",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.7023
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "comércio exterior com a China",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 0.9143
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "preço da comida",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 0.3333,
+   "nDCG@5": 0.1291
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "reforma dos impostos",
+   "nova": true,
+   "P@3": 0.6667,
+   "MRR": 1.0,
+   "nDCG@5": 1.0
+  },
+  {
+   "método": "Híbrida (E5 + BM25, RRF)",
+   "consulta": "Banco Central intervém no mercado de câmbio",
+   "nova": true,
+   "P@3": 0.3333,
+   "MRR": 1.0,
+   "nDCG@5": 0.5152
+  }
+ ],
+ "rankings": {
+  "TF-IDF": {
+   "déficit fiscal e endividamento do governo": [
+    {
+     "id": 40,
+     "score": 0.277
+    },
+    {
+     "id": 57,
+     "score": 0.2511
+    },
+    {
+     "id": 39,
+     "score": 0.2157
+    },
+    {
+     "id": 60,
+     "score": 0.2059
+    },
+    {
+     "id": 54,
+     "score": 0.1531
+    },
+    {
+     "id": 5,
+     "score": 0.1402
+    },
+    {
+     "id": 50,
+     "score": 0.135
+    },
+    {
+     "id": 1,
+     "score": 0.0845
+    },
+    {
+     "id": 6,
+     "score": 0.0801
+    },
+    {
+     "id": 21,
+     "score": 0.0685
+    }
+   ],
+   "queda da atividade industrial": [
+    {
+     "id": 48,
+     "score": 0.214
+    },
+    {
+     "id": 43,
+     "score": 0.1972
+    },
+    {
+     "id": 38,
+     "score": 0.1508
+    },
+    {
+     "id": 12,
+     "score": 0.117
+    },
+    {
+     "id": 63,
+     "score": 0.0923
+    },
+    {
+     "id": 15,
+     "score": 0.0919
+    },
+    {
+     "id": 8,
+     "score": 0.0627
+    },
+    {
+     "id": 42,
+     "score": 0.0581
+    },
+    {
+     "id": 37,
+     "score": 0.0554
+    },
+    {
+     "id": 56,
+     "score": 0.054
+    }
+   ],
+   "valorização do dólar e impacto nas exportações": [
+    {
+     "id": 22,
+     "score": 0.2215
+    },
+    {
+     "id": 18,
+     "score": 0.1501
+    },
+    {
+     "id": 7,
+     "score": 0.0847
+    },
+    {
+     "id": 6,
+     "score": 0.0783
+    },
+    {
+     "id": 24,
+     "score": 0.0742
+    },
+    {
+     "id": 9,
+     "score": 0.0741
+    },
+    {
+     "id": 37,
+     "score": 0.0726
+    },
+    {
+     "id": 45,
+     "score": 0.0705
+    },
+    {
+     "id": 11,
+     "score": 0.0661
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    }
+   ],
+   "aumento do custo de vida das famílias": [
+    {
+     "id": 41,
+     "score": 0.1868
+    },
+    {
+     "id": 30,
+     "score": 0.1201
+    },
+    {
+     "id": 8,
+     "score": 0.1135
+    },
+    {
+     "id": 38,
+     "score": 0.0893
+    },
+    {
+     "id": 63,
+     "score": 0.0881
+    },
+    {
+     "id": 1,
+     "score": 0.0835
+    },
+    {
+     "id": 7,
+     "score": 0.0768
+    },
+    {
+     "id": 60,
+     "score": 0.0767
+    },
+    {
+     "id": 17,
+     "score": 0.0739
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "sondagens de confiança da FGV": [
+    {
+     "id": 19,
+     "score": 0.399
+    },
+    {
+     "id": 31,
+     "score": 0.3156
+    },
+    {
+     "id": 8,
+     "score": 0.1055
+    },
+    {
+     "id": 15,
+     "score": 0.0913
+    },
+    {
+     "id": 4,
+     "score": 0.0
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 7,
+     "score": 0.0
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    }
+   ],
+   "decisões do Copom sobre a taxa básica de juros": [
+    {
+     "id": 37,
+     "score": 0.3006
+    },
+    {
+     "id": 46,
+     "score": 0.2502
+    },
+    {
+     "id": 12,
+     "score": 0.1445
+    },
+    {
+     "id": 3,
+     "score": 0.1218
+    },
+    {
+     "id": 1,
+     "score": 0.1019
+    },
+    {
+     "id": 5,
+     "score": 0.0942
+    },
+    {
+     "id": 21,
+     "score": 0.0908
+    },
+    {
+     "id": 16,
+     "score": 0.0745
+    },
+    {
+     "id": 14,
+     "score": 0.0723
+    },
+    {
+     "id": 62,
+     "score": 0.0589
+    }
+   ],
+   "geração de empregos com carteira assinada": [
+    {
+     "id": 53,
+     "score": 0.2805
+    },
+    {
+     "id": 33,
+     "score": 0.1626
+    },
+    {
+     "id": 10,
+     "score": 0.1585
+    },
+    {
+     "id": 29,
+     "score": 0.074
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 6,
+     "score": 0.0
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 8,
+     "score": 0.0
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    }
+   ],
+   "pessoas sem trabalho": [
+    {
+     "id": 28,
+     "score": 0.2802
+    },
+    {
+     "id": 25,
+     "score": 0.1169
+    },
+    {
+     "id": 33,
+     "score": 0.1113
+    },
+    {
+     "id": 29,
+     "score": 0.108
+    },
+    {
+     "id": 62,
+     "score": 0.0872
+    },
+    {
+     "id": 49,
+     "score": 0.0843
+    },
+    {
+     "id": 53,
+     "score": 0.0824
+    },
+    {
+     "id": 63,
+     "score": 0.0819
+    },
+    {
+     "id": 10,
+     "score": 0.0813
+    },
+    {
+     "id": 20,
+     "score": 0.0795
+    }
+   ],
+   "comércio exterior com a China": [
+    {
+     "id": 38,
+     "score": 0.1725
+    },
+    {
+     "id": 45,
+     "score": 0.1632
+    },
+    {
+     "id": 31,
+     "score": 0.1207
+    },
+    {
+     "id": 4,
+     "score": 0.118
+    },
+    {
+     "id": 18,
+     "score": 0.0978
+    },
+    {
+     "id": 22,
+     "score": 0.0969
+    },
+    {
+     "id": 2,
+     "score": 0.0748
+    },
+    {
+     "id": 24,
+     "score": 0.0694
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "preço da comida": [
+    {
+     "id": 9,
+     "score": 0.1826
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 2,
+     "score": 0.0
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 6,
+     "score": 0.0
+    },
+    {
+     "id": 7,
+     "score": 0.0
+    },
+    {
+     "id": 4,
+     "score": 0.0
+    },
+    {
+     "id": 8,
+     "score": 0.0
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "reforma dos impostos": [
+    {
+     "id": 35,
+     "score": 0.1773
+    },
+    {
+     "id": 25,
+     "score": 0.138
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 6,
+     "score": 0.0
+    },
+    {
+     "id": 7,
+     "score": 0.0
+    },
+    {
+     "id": 2,
+     "score": 0.0
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "Banco Central intervém no mercado de câmbio": [
+    {
+     "id": 61,
+     "score": 0.3995
+    },
+    {
+     "id": 13,
+     "score": 0.1395
+    },
+    {
+     "id": 14,
+     "score": 0.127
+    },
+    {
+     "id": 7,
+     "score": 0.1212
+    },
+    {
+     "id": 40,
+     "score": 0.1212
+    },
+    {
+     "id": 37,
+     "score": 0.1206
+    },
+    {
+     "id": 60,
+     "score": 0.1202
+    },
+    {
+     "id": 16,
+     "score": 0.1184
+    },
+    {
+     "id": 38,
+     "score": 0.117
+    },
+    {
+     "id": 11,
+     "score": 0.1098
+    }
+   ]
+  },
+  "BM25": {
+   "déficit fiscal e endividamento do governo": [
+    {
+     "id": 57,
+     "score": 6.7968
+    },
+    {
+     "id": 40,
+     "score": 6.6232
+    },
+    {
+     "id": 39,
+     "score": 5.7185
+    },
+    {
+     "id": 60,
+     "score": 5.5232
+    },
+    {
+     "id": 54,
+     "score": 4.7425
+    },
+    {
+     "id": 5,
+     "score": 3.6563
+    },
+    {
+     "id": 50,
+     "score": 3.3748
+    },
+    {
+     "id": 6,
+     "score": 2.4575
+    },
+    {
+     "id": 1,
+     "score": 2.3453
+    },
+    {
+     "id": 21,
+     "score": 2.088
+    }
+   ],
+   "queda da atividade industrial": [
+    {
+     "id": 48,
+     "score": 6.2151
+    },
+    {
+     "id": 38,
+     "score": 4.8723
+    },
+    {
+     "id": 43,
+     "score": 4.835
+    },
+    {
+     "id": 12,
+     "score": 3.4238
+    },
+    {
+     "id": 63,
+     "score": 2.8504
+    },
+    {
+     "id": 15,
+     "score": 2.7419
+    },
+    {
+     "id": 8,
+     "score": 2.0609
+    },
+    {
+     "id": 42,
+     "score": 2.0362
+    },
+    {
+     "id": 56,
+     "score": 1.8785
+    },
+    {
+     "id": 6,
+     "score": 1.8579
+    }
+   ],
+   "valorização do dólar e impacto nas exportações": [
+    {
+     "id": 22,
+     "score": 7.8162
+    },
+    {
+     "id": 18,
+     "score": 4.8184
+    },
+    {
+     "id": 7,
+     "score": 3.1495
+    },
+    {
+     "id": 6,
+     "score": 3.0116
+    },
+    {
+     "id": 45,
+     "score": 2.9529
+    },
+    {
+     "id": 9,
+     "score": 2.8838
+    },
+    {
+     "id": 24,
+     "score": 2.8504
+    },
+    {
+     "id": 11,
+     "score": 2.7859
+    },
+    {
+     "id": 37,
+     "score": 2.6653
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    }
+   ],
+   "aumento do custo de vida das famílias": [
+    {
+     "id": 41,
+     "score": 4.7564
+    },
+    {
+     "id": 30,
+     "score": 3.4238
+    },
+    {
+     "id": 8,
+     "score": 3.3406
+    },
+    {
+     "id": 38,
+     "score": 2.8838
+    },
+    {
+     "id": 63,
+     "score": 2.8504
+    },
+    {
+     "id": 17,
+     "score": 2.5998
+    },
+    {
+     "id": 7,
+     "score": 2.57
+    },
+    {
+     "id": 1,
+     "score": 2.5409
+    },
+    {
+     "id": 60,
+     "score": 2.4575
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "sondagens de confiança da FGV": [
+    {
+     "id": 19,
+     "score": 8.4823
+    },
+    {
+     "id": 31,
+     "score": 7.511
+    },
+    {
+     "id": 8,
+     "score": 2.726
+    },
+    {
+     "id": 15,
+     "score": 2.5125
+    },
+    {
+     "id": 4,
+     "score": 0.0
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 7,
+     "score": 0.0
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    }
+   ],
+   "decisões do Copom sobre a taxa básica de juros": [
+    {
+     "id": 37,
+     "score": 10.5909
+    },
+    {
+     "id": 46,
+     "score": 9.6862
+    },
+    {
+     "id": 12,
+     "score": 5.2263
+    },
+    {
+     "id": 3,
+     "score": 4.745
+    },
+    {
+     "id": 1,
+     "score": 3.8103
+    },
+    {
+     "id": 21,
+     "score": 3.6729
+    },
+    {
+     "id": 5,
+     "score": 3.3748
+    },
+    {
+     "id": 14,
+     "score": 3.322
+    },
+    {
+     "id": 16,
+     "score": 2.7241
+    },
+    {
+     "id": 62,
+     "score": 2.3028
+    }
+   ],
+   "geração de empregos com carteira assinada": [
+    {
+     "id": 53,
+     "score": 9.3623
+    },
+    {
+     "id": 10,
+     "score": 5.7148
+    },
+    {
+     "id": 33,
+     "score": 5.3878
+    },
+    {
+     "id": 29,
+     "score": 2.6302
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 6,
+     "score": 0.0
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 8,
+     "score": 0.0
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    }
+   ],
+   "pessoas sem trabalho": [
+    {
+     "id": 28,
+     "score": 6.3636
+    },
+    {
+     "id": 25,
+     "score": 2.726
+    },
+    {
+     "id": 29,
+     "score": 2.6302
+    },
+    {
+     "id": 33,
+     "score": 2.57
+    },
+    {
+     "id": 62,
+     "score": 2.3037
+    },
+    {
+     "id": 10,
+     "score": 2.1918
+    },
+    {
+     "id": 53,
+     "score": 2.1399
+    },
+    {
+     "id": 49,
+     "score": 2.0903
+    },
+    {
+     "id": 63,
+     "score": 2.0903
+    },
+    {
+     "id": 20,
+     "score": 1.9978
+    }
+   ],
+   "comércio exterior com a China": [
+    {
+     "id": 38,
+     "score": 5.651
+    },
+    {
+     "id": 45,
+     "score": 4.6708
+    },
+    {
+     "id": 31,
+     "score": 3.5788
+    },
+    {
+     "id": 4,
+     "score": 3.518
+    },
+    {
+     "id": 18,
+     "score": 3.2615
+    },
+    {
+     "id": 22,
+     "score": 3.2233
+    },
+    {
+     "id": 2,
+     "score": 2.5787
+    },
+    {
+     "id": 24,
+     "score": 2.3996
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "preço da comida": [
+    {
+     "id": 9,
+     "score": 3.7387
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 2,
+     "score": 0.0
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 6,
+     "score": 0.0
+    },
+    {
+     "id": 7,
+     "score": 0.0
+    },
+    {
+     "id": 4,
+     "score": 0.0
+    },
+    {
+     "id": 8,
+     "score": 0.0
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "reforma dos impostos": [
+    {
+     "id": 35,
+     "score": 5.0733
+    },
+    {
+     "id": 25,
+     "score": 3.8748
+    },
+    {
+     "id": 3,
+     "score": 0.0
+    },
+    {
+     "id": 1,
+     "score": 0.0
+    },
+    {
+     "id": 5,
+     "score": 0.0
+    },
+    {
+     "id": 6,
+     "score": 0.0
+    },
+    {
+     "id": 7,
+     "score": 0.0
+    },
+    {
+     "id": 2,
+     "score": 0.0
+    },
+    {
+     "id": 9,
+     "score": 0.0
+    },
+    {
+     "id": 10,
+     "score": 0.0
+    }
+   ],
+   "Banco Central intervém no mercado de câmbio": [
+    {
+     "id": 61,
+     "score": 10.553
+    },
+    {
+     "id": 14,
+     "score": 4.4179
+    },
+    {
+     "id": 13,
+     "score": 4.0704
+    },
+    {
+     "id": 60,
+     "score": 3.9828
+    },
+    {
+     "id": 7,
+     "score": 3.6147
+    },
+    {
+     "id": 11,
+     "score": 3.5853
+    },
+    {
+     "id": 16,
+     "score": 3.5564
+    },
+    {
+     "id": 37,
+     "score": 3.4722
+    },
+    {
+     "id": 40,
+     "score": 3.382
+    },
+    {
+     "id": 38,
+     "score": 3.2233
+    }
+   ]
+  },
+  "Semântica (E5)": {
+   "déficit fiscal e endividamento do governo": [
+    {
+     "id": 57,
+     "score": 0.8588
+    },
+    {
+     "id": 40,
+     "score": 0.8551
+    },
+    {
+     "id": 39,
+     "score": 0.8521
+    },
+    {
+     "id": 60,
+     "score": 0.8507
+    },
+    {
+     "id": 1,
+     "score": 0.8486
+    },
+    {
+     "id": 50,
+     "score": 0.8399
+    },
+    {
+     "id": 27,
+     "score": 0.8356
+    },
+    {
+     "id": 5,
+     "score": 0.8342
+    },
+    {
+     "id": 54,
+     "score": 0.8341
+    },
+    {
+     "id": 25,
+     "score": 0.8293
+    }
+   ],
+   "queda da atividade industrial": [
+    {
+     "id": 48,
+     "score": 0.8855
+    },
+    {
+     "id": 63,
+     "score": 0.8744
+    },
+    {
+     "id": 42,
+     "score": 0.8501
+    },
+    {
+     "id": 15,
+     "score": 0.8456
+    },
+    {
+     "id": 38,
+     "score": 0.8391
+    },
+    {
+     "id": 43,
+     "score": 0.8359
+    },
+    {
+     "id": 28,
+     "score": 0.8336
+    },
+    {
+     "id": 33,
+     "score": 0.8334
+    },
+    {
+     "id": 31,
+     "score": 0.8331
+    },
+    {
+     "id": 59,
+     "score": 0.8293
+    }
+   ],
+   "valorização do dólar e impacto nas exportações": [
+    {
+     "id": 6,
+     "score": 0.8401
+    },
+    {
+     "id": 22,
+     "score": 0.8348
+    },
+    {
+     "id": 24,
+     "score": 0.8303
+    },
+    {
+     "id": 38,
+     "score": 0.829
+    },
+    {
+     "id": 35,
+     "score": 0.8202
+    },
+    {
+     "id": 18,
+     "score": 0.8199
+    },
+    {
+     "id": 11,
+     "score": 0.8183
+    },
+    {
+     "id": 61,
+     "score": 0.8181
+    },
+    {
+     "id": 37,
+     "score": 0.818
+    },
+    {
+     "id": 7,
+     "score": 0.8163
+    }
+   ],
+   "aumento do custo de vida das famílias": [
+    {
+     "id": 58,
+     "score": 0.8509
+    },
+    {
+     "id": 51,
+     "score": 0.8494
+    },
+    {
+     "id": 41,
+     "score": 0.8454
+    },
+    {
+     "id": 56,
+     "score": 0.8396
+    },
+    {
+     "id": 20,
+     "score": 0.8365
+    },
+    {
+     "id": 35,
+     "score": 0.8334
+    },
+    {
+     "id": 17,
+     "score": 0.8327
+    },
+    {
+     "id": 60,
+     "score": 0.8314
+    },
+    {
+     "id": 23,
+     "score": 0.8271
+    },
+    {
+     "id": 8,
+     "score": 0.8264
+    }
+   ],
+   "sondagens de confiança da FGV": [
+    {
+     "id": 19,
+     "score": 0.8613
+    },
+    {
+     "id": 8,
+     "score": 0.8458
+    },
+    {
+     "id": 31,
+     "score": 0.8374
+    },
+    {
+     "id": 60,
+     "score": 0.8165
+    },
+    {
+     "id": 15,
+     "score": 0.8121
+    },
+    {
+     "id": 51,
+     "score": 0.8102
+    },
+    {
+     "id": 55,
+     "score": 0.8033
+    },
+    {
+     "id": 14,
+     "score": 0.8013
+    },
+    {
+     "id": 53,
+     "score": 0.8003
+    },
+    {
+     "id": 43,
+     "score": 0.7997
+    }
+   ],
+   "decisões do Copom sobre a taxa básica de juros": [
+    {
+     "id": 46,
+     "score": 0.8986
+    },
+    {
+     "id": 37,
+     "score": 0.877
+    },
+    {
+     "id": 12,
+     "score": 0.8722
+    },
+    {
+     "id": 5,
+     "score": 0.8666
+    },
+    {
+     "id": 16,
+     "score": 0.8404
+    },
+    {
+     "id": 35,
+     "score": 0.8346
+    },
+    {
+     "id": 14,
+     "score": 0.8346
+    },
+    {
+     "id": 11,
+     "score": 0.8344
+    },
+    {
+     "id": 13,
+     "score": 0.834
+    },
+    {
+     "id": 60,
+     "score": 0.8302
+    }
+   ],
+   "geração de empregos com carteira assinada": [
+    {
+     "id": 53,
+     "score": 0.8882
+    },
+    {
+     "id": 10,
+     "score": 0.8426
+    },
+    {
+     "id": 29,
+     "score": 0.8363
+    },
+    {
+     "id": 2,
+     "score": 0.8253
+    },
+    {
+     "id": 33,
+     "score": 0.8238
+    },
+    {
+     "id": 63,
+     "score": 0.8179
+    },
+    {
+     "id": 49,
+     "score": 0.8146
+    },
+    {
+     "id": 28,
+     "score": 0.8138
+    },
+    {
+     "id": 55,
+     "score": 0.811
+    },
+    {
+     "id": 23,
+     "score": 0.8104
+    }
+   ],
+   "pessoas sem trabalho": [
+    {
+     "id": 28,
+     "score": 0.8438
+    },
+    {
+     "id": 29,
+     "score": 0.8393
+    },
+    {
+     "id": 10,
+     "score": 0.8304
+    },
+    {
+     "id": 53,
+     "score": 0.817
+    },
+    {
+     "id": 63,
+     "score": 0.8107
+    },
+    {
+     "id": 33,
+     "score": 0.8092
+    },
+    {
+     "id": 62,
+     "score": 0.8087
+    },
+    {
+     "id": 49,
+     "score": 0.8001
+    },
+    {
+     "id": 2,
+     "score": 0.7987
+    },
+    {
+     "id": 20,
+     "score": 0.7982
+    }
+   ],
+   "comércio exterior com a China": [
+    {
+     "id": 45,
+     "score": 0.8337
+    },
+    {
+     "id": 24,
+     "score": 0.8192
+    },
+    {
+     "id": 18,
+     "score": 0.809
+    },
+    {
+     "id": 38,
+     "score": 0.8007
+    },
+    {
+     "id": 50,
+     "score": 0.8002
+    },
+    {
+     "id": 43,
+     "score": 0.798
+    },
+    {
+     "id": 22,
+     "score": 0.7974
+    },
+    {
+     "id": 7,
+     "score": 0.7926
+    },
+    {
+     "id": 4,
+     "score": 0.7909
+    },
+    {
+     "id": 60,
+     "score": 0.7896
+    }
+   ],
+   "preço da comida": [
+    {
+     "id": 51,
+     "score": 0.8482
+    },
+    {
+     "id": 56,
+     "score": 0.8453
+    },
+    {
+     "id": 20,
+     "score": 0.8358
+    },
+    {
+     "id": 15,
+     "score": 0.8282
+    },
+    {
+     "id": 42,
+     "score": 0.8259
+    },
+    {
+     "id": 41,
+     "score": 0.8226
+    },
+    {
+     "id": 8,
+     "score": 0.82
+    },
+    {
+     "id": 58,
+     "score": 0.8176
+    },
+    {
+     "id": 9,
+     "score": 0.8152
+    },
+    {
+     "id": 23,
+     "score": 0.8133
+    }
+   ],
+   "reforma dos impostos": [
+    {
+     "id": 35,
+     "score": 0.8844
+    },
+    {
+     "id": 17,
+     "score": 0.8231
+    },
+    {
+     "id": 25,
+     "score": 0.8231
+    },
+    {
+     "id": 51,
+     "score": 0.823
+    },
+    {
+     "id": 11,
+     "score": 0.8222
+    },
+    {
+     "id": 23,
+     "score": 0.8195
+    },
+    {
+     "id": 12,
+     "score": 0.8142
+    },
+    {
+     "id": 57,
+     "score": 0.8134
+    },
+    {
+     "id": 41,
+     "score": 0.8123
+    },
+    {
+     "id": 56,
+     "score": 0.8095
+    }
+   ],
+   "Banco Central intervém no mercado de câmbio": [
+    {
+     "id": 61,
+     "score": 0.8588
+    },
+    {
+     "id": 11,
+     "score": 0.855
+    },
+    {
+     "id": 43,
+     "score": 0.834
+    },
+    {
+     "id": 13,
+     "score": 0.8315
+    },
+    {
+     "id": 46,
+     "score": 0.8226
+    },
+    {
+     "id": 37,
+     "score": 0.8213
+    },
+    {
+     "id": 50,
+     "score": 0.8211
+    },
+    {
+     "id": 22,
+     "score": 0.8193
+    },
+    {
+     "id": 16,
+     "score": 0.8185
+    },
+    {
+     "id": 7,
+     "score": 0.8163
+    }
+   ]
+  },
+  "Híbrida (E5 + BM25, RRF)": {
+   "déficit fiscal e endividamento do governo": [
+    {
+     "id": 57,
+     "score": 0.0328
+    },
+    {
+     "id": 40,
+     "score": 0.0323
+    },
+    {
+     "id": 39,
+     "score": 0.0317
+    },
+    {
+     "id": 60,
+     "score": 0.0312
+    },
+    {
+     "id": 50,
+     "score": 0.0301
+    },
+    {
+     "id": 1,
+     "score": 0.0299
+    },
+    {
+     "id": 54,
+     "score": 0.0299
+    },
+    {
+     "id": 5,
+     "score": 0.0299
+    },
+    {
+     "id": 6,
+     "score": 0.028
+    },
+    {
+     "id": 17,
+     "score": 0.0269
+    }
+   ],
+   "queda da atividade industrial": [
+    {
+     "id": 48,
+     "score": 0.0328
+    },
+    {
+     "id": 38,
+     "score": 0.0315
+    },
+    {
+     "id": 63,
+     "score": 0.0315
+    },
+    {
+     "id": 43,
+     "score": 0.031
+    },
+    {
+     "id": 15,
+     "score": 0.0308
+    },
+    {
+     "id": 42,
+     "score": 0.0306
+    },
+    {
+     "id": 12,
+     "score": 0.029
+    },
+    {
+     "id": 8,
+     "score": 0.0286
+    },
+    {
+     "id": 56,
+     "score": 0.0284
+    },
+    {
+     "id": 19,
+     "score": 0.0267
+    }
+   ],
+   "valorização do dólar e impacto nas exportações": [
+    {
+     "id": 22,
+     "score": 0.0325
+    },
+    {
+     "id": 6,
+     "score": 0.032
+    },
+    {
+     "id": 18,
+     "score": 0.0313
+    },
+    {
+     "id": 24,
+     "score": 0.0308
+    },
+    {
+     "id": 7,
+     "score": 0.0302
+    },
+    {
+     "id": 11,
+     "score": 0.0296
+    },
+    {
+     "id": 37,
+     "score": 0.029
+    },
+    {
+     "id": 45,
+     "score": 0.028
+    },
+    {
+     "id": 15,
+     "score": 0.0269
+    },
+    {
+     "id": 16,
+     "score": 0.0269
+    }
+   ],
+   "aumento do custo de vida das famílias": [
+    {
+     "id": 41,
+     "score": 0.0323
+    },
+    {
+     "id": 8,
+     "score": 0.0302
+    },
+    {
+     "id": 17,
+     "score": 0.0301
+    },
+    {
+     "id": 60,
+     "score": 0.0292
+    },
+    {
+     "id": 30,
+     "score": 0.0285
+    },
+    {
+     "id": 10,
+     "score": 0.0276
+    },
+    {
+     "id": 20,
+     "score": 0.0273
+    },
+    {
+     "id": 16,
+     "score": 0.0267
+    },
+    {
+     "id": 23,
+     "score": 0.0265
+    },
+    {
+     "id": 11,
+     "score": 0.0263
+    }
+   ],
+   "sondagens de confiança da FGV": [
+    {
+     "id": 19,
+     "score": 0.0328
+    },
+    {
+     "id": 8,
+     "score": 0.032
+    },
+    {
+     "id": 31,
+     "score": 0.032
+    },
+    {
+     "id": 15,
+     "score": 0.031
+    },
+    {
+     "id": 4,
+     "score": 0.0293
+    },
+    {
+     "id": 14,
+     "score": 0.0275
+    },
+    {
+     "id": 5,
+     "score": 0.0272
+    },
+    {
+     "id": 10,
+     "score": 0.0267
+    },
+    {
+     "id": 23,
+     "score": 0.0261
+    },
+    {
+     "id": 16,
+     "score": 0.026
+    }
+   ],
+   "decisões do Copom sobre a taxa básica de juros": [
+    {
+     "id": 46,
+     "score": 0.0325
+    },
+    {
+     "id": 37,
+     "score": 0.0325
+    },
+    {
+     "id": 12,
+     "score": 0.0317
+    },
+    {
+     "id": 5,
+     "score": 0.0306
+    },
+    {
+     "id": 16,
+     "score": 0.0299
+    },
+    {
+     "id": 14,
+     "score": 0.0296
+    },
+    {
+     "id": 21,
+     "score": 0.0292
+    },
+    {
+     "id": 3,
+     "score": 0.0288
+    },
+    {
+     "id": 13,
+     "score": 0.0286
+    },
+    {
+     "id": 1,
+     "score": 0.0284
+    }
+   ],
+   "geração de empregos com carteira assinada": [
+    {
+     "id": 53,
+     "score": 0.0328
+    },
+    {
+     "id": 10,
+     "score": 0.0323
+    },
+    {
+     "id": 29,
+     "score": 0.0315
+    },
+    {
+     "id": 33,
+     "score": 0.0313
+    },
+    {
+     "id": 2,
+     "score": 0.0288
+    },
+    {
+     "id": 5,
+     "score": 0.0274
+    },
+    {
+     "id": 16,
+     "score": 0.0269
+    },
+    {
+     "id": 28,
+     "score": 0.0259
+    },
+    {
+     "id": 23,
+     "score": 0.0259
+    },
+    {
+     "id": 14,
+     "score": 0.0257
+    }
+   ],
+   "pessoas sem trabalho": [
+    {
+     "id": 28,
+     "score": 0.0328
+    },
+    {
+     "id": 29,
+     "score": 0.032
+    },
+    {
+     "id": 10,
+     "score": 0.031
+    },
+    {
+     "id": 33,
+     "score": 0.0308
+    },
+    {
+     "id": 53,
+     "score": 0.0306
+    },
+    {
+     "id": 62,
+     "score": 0.0303
+    },
+    {
+     "id": 63,
+     "score": 0.0299
+    },
+    {
+     "id": 49,
+     "score": 0.0294
+    },
+    {
+     "id": 20,
+     "score": 0.0286
+    },
+    {
+     "id": 2,
+     "score": 0.0284
+    }
+   ],
+   "comércio exterior com a China": [
+    {
+     "id": 45,
+     "score": 0.0325
+    },
+    {
+     "id": 38,
+     "score": 0.032
+    },
+    {
+     "id": 18,
+     "score": 0.0313
+    },
+    {
+     "id": 24,
+     "score": 0.0308
+    },
+    {
+     "id": 4,
+     "score": 0.0301
+    },
+    {
+     "id": 22,
+     "score": 0.0301
+    },
+    {
+     "id": 31,
+     "score": 0.0278
+    },
+    {
+     "id": 6,
+     "score": 0.0274
+    },
+    {
+     "id": 16,
+     "score": 0.0265
+    },
+    {
+     "id": 7,
+     "score": 0.0257
+    }
+   ],
+   "preço da comida": [
+    {
+     "id": 9,
+     "score": 0.0309
+    },
+    {
+     "id": 8,
+     "score": 0.0294
+    },
+    {
+     "id": 15,
+     "score": 0.029
+    },
+    {
+     "id": 20,
+     "score": 0.0284
+    },
+    {
+     "id": 6,
+     "score": 0.0275
+    },
+    {
+     "id": 5,
+     "score": 0.0271
+    },
+    {
+     "id": 4,
+     "score": 0.0269
+    },
+    {
+     "id": 7,
+     "score": 0.0268
+    },
+    {
+     "id": 1,
+     "score": 0.0264
+    },
+    {
+     "id": 23,
+     "score": 0.0263
+    }
+   ],
+   "reforma dos impostos": [
+    {
+     "id": 35,
+     "score": 0.0328
+    },
+    {
+     "id": 25,
+     "score": 0.032
+    },
+    {
+     "id": 11,
+     "score": 0.0295
+    },
+    {
+     "id": 5,
+     "score": 0.0295
+    },
+    {
+     "id": 17,
+     "score": 0.0289
+    },
+    {
+     "id": 12,
+     "score": 0.0288
+    },
+    {
+     "id": 23,
+     "score": 0.0272
+    },
+    {
+     "id": 14,
+     "score": 0.027
+    },
+    {
+     "id": 9,
+     "score": 0.027
+    },
+    {
+     "id": 1,
+     "score": 0.027
+    }
+   ],
+   "Banco Central intervém no mercado de câmbio": [
+    {
+     "id": 61,
+     "score": 0.0328
+    },
+    {
+     "id": 13,
+     "score": 0.0315
+    },
+    {
+     "id": 11,
+     "score": 0.0313
+    },
+    {
+     "id": 14,
+     "score": 0.03
+    },
+    {
+     "id": 37,
+     "score": 0.0299
+    },
+    {
+     "id": 7,
+     "score": 0.0297
+    },
+    {
+     "id": 43,
+     "score": 0.0296
+    },
+    {
+     "id": 16,
+     "score": 0.0294
+    },
+    {
+     "id": 60,
+     "score": 0.0286
+    },
+    {
+     "id": 38,
+     "score": 0.0284
+    }
+   ]
+  }
+ }
+}

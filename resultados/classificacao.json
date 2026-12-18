@@ -1,0 +1,744 @@
+{
+ "comparacao": [
+  {
+   "representação": "Embeddings (intfloat/multilingual-e5-base)",
+   "modelo": "Regressão Logística",
+   "f1_macro": 0.9083,
+   "f1_macro_dp": 0.0915,
+   "acuracia": 0.915,
+   "acuracia_dp": 0.0833
+  },
+  {
+   "representação": "TF-IDF palavras + caracteres",
+   "modelo": "Naive Bayes (Complement)",
+   "f1_macro": 0.8174,
+   "f1_macro_dp": 0.1063,
+   "acuracia": 0.83,
+   "acuracia_dp": 0.0978
+  },
+  {
+   "representação": "TF-IDF caracteres (3-5)",
+   "modelo": "Naive Bayes (Complement)",
+   "f1_macro": 0.8105,
+   "f1_macro_dp": 0.1181,
+   "acuracia": 0.8275,
+   "acuracia_dp": 0.1029
+  },
+  {
+   "representação": "TF-IDF palavras + caracteres",
+   "modelo": "Regressão Logística",
+   "f1_macro": 0.8009,
+   "f1_macro_dp": 0.1083,
+   "acuracia": 0.8158,
+   "acuracia_dp": 0.1002
+  },
+  {
+   "representação": "TF-IDF palavras (1-2-gramas)",
+   "modelo": "Regressão Logística",
+   "f1_macro": 0.7933,
+   "f1_macro_dp": 0.1022,
+   "acuracia": 0.8067,
+   "acuracia_dp": 0.0957
+  },
+  {
+   "representação": "TF-IDF palavras (1-grama)",
+   "modelo": "Regressão Logística",
+   "f1_macro": 0.7904,
+   "f1_macro_dp": 0.1008,
+   "acuracia": 0.8017,
+   "acuracia_dp": 0.0963
+  },
+  {
+   "representação": "TF-IDF palavras + caracteres",
+   "modelo": "SVM linear",
+   "f1_macro": 0.7896,
+   "f1_macro_dp": 0.1117,
+   "acuracia": 0.805,
+   "acuracia_dp": 0.1029
+  },
+  {
+   "representação": "TF-IDF caracteres (3-5)",
+   "modelo": "Regressão Logística",
+   "f1_macro": 0.7879,
+   "f1_macro_dp": 0.1194,
+   "acuracia": 0.805,
+   "acuracia_dp": 0.1049
+  },
+  {
+   "representação": "TF-IDF palavras (1-2-gramas)",
+   "modelo": "Naive Bayes (Complement)",
+   "f1_macro": 0.7857,
+   "f1_macro_dp": 0.1102,
+   "acuracia": 0.8008,
+   "acuracia_dp": 0.1047
+  },
+  {
+   "representação": "TF-IDF palavras (1-2-gramas)",
+   "modelo": "SVM linear",
+   "f1_macro": 0.7856,
+   "f1_macro_dp": 0.1046,
+   "acuracia": 0.8008,
+   "acuracia_dp": 0.0978
+  },
+  {
+   "representação": "TF-IDF caracteres (3-5)",
+   "modelo": "SVM linear",
+   "f1_macro": 0.7842,
+   "f1_macro_dp": 0.1207,
+   "acuracia": 0.8025,
+   "acuracia_dp": 0.1058
+  },
+  {
+   "representação": "TF-IDF palavras (1-grama)",
+   "modelo": "Naive Bayes (Complement)",
+   "f1_macro": 0.7788,
+   "f1_macro_dp": 0.1096,
+   "acuracia": 0.7933,
+   "acuracia_dp": 0.1031
+  },
+  {
+   "representação": "TF-IDF palavras (1-grama)",
+   "modelo": "SVM linear",
+   "f1_macro": 0.7749,
+   "f1_macro_dp": 0.1057,
+   "acuracia": 0.7908,
+   "acuracia_dp": 0.0989
+  },
+  {
+   "representação": "-",
+   "modelo": "Baseline: sorteio estratificado",
+   "f1_macro": 0.1424,
+   "f1_macro_dp": 0.098,
+   "acuracia": 0.1508,
+   "acuracia_dp": 0.1005
+  },
+  {
+   "representação": "-",
+   "modelo": "Baseline: classe mais frequente",
+   "f1_macro": 0.0476,
+   "f1_macro_dp": 0.0,
+   "acuracia": 0.1667,
+   "acuracia_dp": 0.0
+  }
+ ],
+ "aninhada_tfidf": {
+  "f1": 0.7611507936507936,
+  "f1_dp": 0.11629014801812362,
+  "acuracia": 0.7833333333333333,
+  "acuracia_dp": 0.10671873729054748,
+  "folds_f1": [
+   0.9111111111111111,
+   0.9111111111111111,
+   0.6722222222222222,
+   0.5555555555555555,
+   0.8333333333333334,
+   0.688888888888889,
+   0.7666666666666666,
+   0.6611111111111111,
+   0.8333333333333334,
+   0.8277777777777778,
+   0.6777777777777777,
+   0.7444444444444445,
+   0.8277777777777778,
+   0.6888888888888888,
+   0.6055555555555555,
+   0.9111111111111111,
+   0.9111111111111111,
+   0.9111111111111111,
+   0.5777777777777777,
+   0.7063492063492064
+  ]
+ },
+ "aninhada_embeddings": {
+  "f1": 0.8728174603174603,
+  "f1_dp": 0.09534877001863483,
+  "acuracia": 0.8833333333333334,
+  "folds_f1": [
+   0.9111111111111111,
+   0.9111111111111111,
+   0.8222222222222223,
+   0.8277777777777778,
+   1.0,
+   1.0,
+   0.7777777777777777,
+   0.6333333333333333,
+   0.9111111111111111,
+   0.9111111111111111,
+   0.9111111111111111,
+   0.8222222222222221,
+   0.9111111111111111,
+   0.8277777777777778,
+   0.8333333333333334,
+   1.0,
+   0.9111111111111111,
+   1.0,
+   0.8277777777777778,
+   0.7063492063492064
+  ]
+ },
+ "modelo_final": "TF-IDF palavras + caracteres + LogisticRegression {'C': 1.0}",
+ "melhor_score_grade": 0.8109126984126983,
+ "loo": {
+  "acuracia": 0.7083333333333334,
+  "f1": 0.702342677961873
+ },
+ "classes": [
+  "Atividade Econômica",
+  "Contas Públicas",
+  "Inflação",
+  "Mercado de Trabalho",
+  "Política Monetária",
+  "Setor Externo e Câmbio"
+ ],
+ "matriz": [
+  [
+   [
+    19,
+    30,
+    59
+   ],
+   [
+    34
+   ],
+   [
+    48
+   ],
+   [
+    44,
+    55
+   ],
+   [
+    43
+   ],
+   []
+  ],
+  [
+   [
+    35
+   ],
+   [
+    1,
+    17,
+    39,
+    40,
+    54,
+    57
+   ],
+   [],
+   [
+    25
+   ],
+   [],
+   []
+  ],
+  [
+   [
+    8
+   ],
+   [],
+   [
+    9,
+    15,
+    26,
+    51,
+    56,
+    58
+   ],
+   [
+    20
+   ],
+   [],
+   []
+  ],
+  [
+   [],
+   [],
+   [
+    23
+   ],
+   [
+    2,
+    10,
+    28,
+    49,
+    53,
+    62,
+    63
+   ],
+   [],
+   []
+  ],
+  [
+   [],
+   [
+    11
+   ],
+   [],
+   [],
+   [
+    3,
+    5,
+    12,
+    13,
+    14,
+    21,
+    46
+   ],
+   []
+  ],
+  [
+   [
+    38
+   ],
+   [
+    50
+   ],
+   [],
+   [],
+   [
+    6
+   ],
+   [
+    7,
+    18,
+    24,
+    36,
+    45
+   ]
+  ]
+ ],
+ "por_classe": {
+  "Atividade Econômica": {
+   "precision": 0.5,
+   "recall": 0.375,
+   "f1-score": 0.42857142857142855
+  },
+  "Contas Públicas": {
+   "precision": 0.6666666666666666,
+   "recall": 0.75,
+   "f1-score": 0.7058823529411765
+  },
+  "Inflação": {
+   "precision": 0.75,
+   "recall": 0.75,
+   "f1-score": 0.75
+  },
+  "Mercado de Trabalho": {
+   "precision": 0.6363636363636364,
+   "recall": 0.875,
+   "f1-score": 0.7368421052631579
+  },
+  "Política Monetária": {
+   "precision": 0.7777777777777778,
+   "recall": 0.875,
+   "f1-score": 0.8235294117647058
+  },
+  "Setor Externo e Câmbio": {
+   "precision": 1.0,
+   "recall": 0.625,
+   "f1-score": 0.7692307692307693
+  }
+ },
+ "confianca_oof": [
+  {
+   "id": 1,
+   "confianca": 0.2084459008176733,
+   "acerto": true
+  },
+  {
+   "id": 2,
+   "confianca": 0.2603638428917803,
+   "acerto": true
+  },
+  {
+   "id": 3,
+   "confianca": 0.3171711698133466,
+   "acerto": true
+  },
+  {
+   "id": 5,
+   "confianca": 0.28587198830995375,
+   "acerto": true
+  },
+  {
+   "id": 6,
+   "confianca": 0.19733049312386303,
+   "acerto": false
+  },
+  {
+   "id": 7,
+   "confianca": 0.2555389357646539,
+   "acerto": true
+  },
+  {
+   "id": 8,
+   "confianca": 0.2401016640708577,
+   "acerto": false
+  },
+  {
+   "id": 9,
+   "confianca": 0.23276331244150697,
+   "acerto": true
+  },
+  {
+   "id": 10,
+   "confianca": 0.25523700181850517,
+   "acerto": true
+  },
+  {
+   "id": 11,
+   "confianca": 0.21826729898907055,
+   "acerto": false
+  },
+  {
+   "id": 12,
+   "confianca": 0.3101992746130499,
+   "acerto": true
+  },
+  {
+   "id": 13,
+   "confianca": 0.3265225600479396,
+   "acerto": true
+  },
+  {
+   "id": 14,
+   "confianca": 0.24515876501671605,
+   "acerto": true
+  },
+  {
+   "id": 15,
+   "confianca": 0.30699040524603927,
+   "acerto": true
+  },
+  {
+   "id": 17,
+   "confianca": 0.24749255848710994,
+   "acerto": true
+  },
+  {
+   "id": 18,
+   "confianca": 0.2837028428755067,
+   "acerto": true
+  },
+  {
+   "id": 19,
+   "confianca": 0.2534015730121166,
+   "acerto": true
+  },
+  {
+   "id": 20,
+   "confianca": 0.22079721168424912,
+   "acerto": false
+  },
+  {
+   "id": 21,
+   "confianca": 0.20083451416208795,
+   "acerto": true
+  },
+  {
+   "id": 23,
+   "confianca": 0.253325114684787,
+   "acerto": false
+  },
+  {
+   "id": 24,
+   "confianca": 0.3660585383107367,
+   "acerto": true
+  },
+  {
+   "id": 25,
+   "confianca": 0.20911597465962833,
+   "acerto": false
+  },
+  {
+   "id": 26,
+   "confianca": 0.28844962457436674,
+   "acerto": true
+  },
+  {
+   "id": 28,
+   "confianca": 0.27821820864899394,
+   "acerto": true
+  },
+  {
+   "id": 30,
+   "confianca": 0.21221037695888248,
+   "acerto": true
+  },
+  {
+   "id": 34,
+   "confianca": 0.20221844631318,
+   "acerto": false
+  },
+  {
+   "id": 35,
+   "confianca": 0.22012438925844388,
+   "acerto": false
+  },
+  {
+   "id": 36,
+   "confianca": 0.2515411290827798,
+   "acerto": true
+  },
+  {
+   "id": 38,
+   "confianca": 0.24885593904171452,
+   "acerto": false
+  },
+  {
+   "id": 39,
+   "confianca": 0.2957969813920445,
+   "acerto": true
+  },
+  {
+   "id": 40,
+   "confianca": 0.3563340916255479,
+   "acerto": true
+  },
+  {
+   "id": 43,
+   "confianca": 0.2125982226327455,
+   "acerto": false
+  },
+  {
+   "id": 44,
+   "confianca": 0.20475495775604186,
+   "acerto": false
+  },
+  {
+   "id": 45,
+   "confianca": 0.3504904300515522,
+   "acerto": true
+  },
+  {
+   "id": 46,
+   "confianca": 0.4802715843385403,
+   "acerto": true
+  },
+  {
+   "id": 48,
+   "confianca": 0.19052392088018477,
+   "acerto": false
+  },
+  {
+   "id": 49,
+   "confianca": 0.23084379292569857,
+   "acerto": true
+  },
+  {
+   "id": 50,
+   "confianca": 0.25391278462292194,
+   "acerto": false
+  },
+  {
+   "id": 51,
+   "confianca": 0.2785579521116756,
+   "acerto": true
+  },
+  {
+   "id": 53,
+   "confianca": 0.32216899415244526,
+   "acerto": true
+  },
+  {
+   "id": 54,
+   "confianca": 0.28710428263115684,
+   "acerto": true
+  },
+  {
+   "id": 55,
+   "confianca": 0.19984512542849434,
+   "acerto": false
+  },
+  {
+   "id": 56,
+   "confianca": 0.4066395160146887,
+   "acerto": true
+  },
+  {
+   "id": 57,
+   "confianca": 0.30901069680286697,
+   "acerto": true
+  },
+  {
+   "id": 58,
+   "confianca": 0.22235763078237233,
+   "acerto": true
+  },
+  {
+   "id": 59,
+   "confianca": 0.2785570825540405,
+   "acerto": true
+  },
+  {
+   "id": 62,
+   "confianca": 0.2414481624234568,
+   "acerto": true
+  },
+  {
+   "id": 63,
+   "confianca": 0.27095440814193317,
+   "acerto": true
+  }
+ ],
+ "termos": {
+  "Atividade Econômica": [
+   "pib",
+   "industria",
+   "capacidade",
+   "trimestre",
+   "nivel",
+   "producao",
+   "cresceu",
+   "instalada"
+  ],
+  "Contas Públicas": [
+   "primario",
+   "deficit",
+   "governo",
+   "despesas",
+   "bilhoes",
+   "arrecadacao",
+   "tesouro",
+   "federal"
+  ],
+  "Inflação": [
+   "precos",
+   "indice",
+   "inflacao",
+   "consumidor",
+   "consumidores",
+   "alimentos",
+   "alta",
+   "ipca"
+  ],
+  "Mercado de Trabalho": [
+   "vagas",
+   "trabalho",
+   "trabalhadores",
+   "formais",
+   "caged",
+   "mil",
+   "salariais",
+   "saldo"
+  ],
+  "Política Monetária": [
+   "selic",
+   "copom",
+   "expectativas",
+   "monetaria",
+   "banco",
+   "politica",
+   "central",
+   "ciclo"
+  ],
+  "Setor Externo e Câmbio": [
+   "us",
+   "bilhoes",
+   "pais",
+   "importacoes",
+   "principais",
+   "exportacoes",
+   "direto",
+   "acumulado"
+  ]
+ },
+ "previsoes": [
+  {
+   "id": 4,
+   "titulo": "Vendas no varejo avançam 0,7% em julho com impulso do comércio de supermercados",
+   "categoria_prevista": "Atividade Econômica",
+   "confianca": 0.222,
+   "previsao_embeddings": "Inflação",
+   "modelos_concordam": false
+  },
+  {
+   "id": 16,
+   "titulo": "Juros futuros sobem após fala de dirigente do Banco Central",
+   "categoria_prevista": "Política Monetária",
+   "confianca": 0.423,
+   "previsao_embeddings": "Política Monetária",
+   "modelos_concordam": true
+  },
+  {
+   "id": 22,
+   "titulo": "Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",
+   "categoria_prevista": "Setor Externo e Câmbio",
+   "confianca": 0.305,
+   "previsao_embeddings": "Setor Externo e Câmbio",
+   "modelos_concordam": true
+  },
+  {
+   "id": 27,
+   "titulo": "Tesouro capta R$ 31 bilhões em leilão de títulos públicos com alta nas taxas",
+   "categoria_prevista": "Contas Públicas",
+   "confianca": 0.288,
+   "previsao_embeddings": "Contas Públicas",
+   "modelos_concordam": true
+  },
+  {
+   "id": 29,
+   "titulo": "Número de trabalhadores por aplicativo passa de 1,7 milhão, aponta IBGE",
+   "categoria_prevista": "Mercado de Trabalho",
+   "confianca": 0.378,
+   "previsao_embeddings": "Mercado de Trabalho",
+   "modelos_concordam": true
+  },
+  {
+   "id": 31,
+   "titulo": "Confiança do comércio cai pelo segundo mês seguido, aponta sondagem",
+   "categoria_prevista": "Inflação",
+   "confianca": 0.233,
+   "previsao_embeddings": "Inflação",
+   "modelos_concordam": true
+  },
+  {
+   "id": 33,
+   "titulo": "Taxa de desocupação cai para 6,6% no trimestre encerrado em abril",
+   "categoria_prevista": "Mercado de Trabalho",
+   "confianca": 0.351,
+   "previsao_embeddings": "Mercado de Trabalho",
+   "modelos_concordam": true
+  },
+  {
+   "id": 37,
+   "titulo": "Fed mantém juros nos EUA e Copom avalia impacto sobre a política monetária brasileira",
+   "categoria_prevista": "Política Monetária",
+   "confianca": 0.377,
+   "previsao_embeddings": "Política Monetária",
+   "modelos_concordam": true
+  },
+  {
+   "id": 41,
+   "titulo": "INCC-M sobe 0,62% e custo da construção reflete reajuste da mão de obra",
+   "categoria_prevista": "Inflação",
+   "confianca": 0.304,
+   "previsao_embeddings": "Inflação",
+   "modelos_concordam": true
+  },
+  {
+   "id": 42,
+   "titulo": "IPA agropecuário recua e reduz pressão sobre os preços ao consumidor",
+   "categoria_prevista": "Inflação",
+   "confianca": 0.326,
+   "previsao_embeddings": "Inflação",
+   "modelos_concordam": true
+  },
+  {
+   "id": 60,
+   "titulo": "Dívida bruta do governo geral sobe para 78,1% do PIB",
+   "categoria_prevista": "Contas Públicas",
+   "confianca": 0.282,
+   "previsao_embeddings": "Contas Públicas",
+   "modelos_concordam": true
+  },
+  {
+   "id": 61,
+   "titulo": "Banco Central faz leilão de linha de US$ 2 bilhões para conter volatilidade do câmbio",
+   "categoria_prevista": "Setor Externo e Câmbio",
+   "confianca": 0.253,
+   "previsao_embeddings": "Política Monetária",
+   "modelos_concordam": false
+  }
+ ]
+}

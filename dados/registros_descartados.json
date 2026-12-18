@@ -1,0 +1,20 @@
+[
+  {
+    "id": 32,
+    "motivo": "duplicata da notícia id 55",
+    "titulo": "Volume de serviços sobe 0,5% em agosto e atinge patamar recorde",
+    "texto": "O volume de serviços cresceu 0,5% em agosto, o terceiro avanço consecutivo, e chegou ao maior patamar da série histórica da Pesquisa Mensal de Serviços (PMS). Serviços de informação e comunicação e transportes foram os destaques positivos. Segundo o IBGE, o setor está 14,6% acima do nível pré-pandemia."
+  },
+  {
+    "id": 47,
+    "motivo": "texto com menos de 10 palavras",
+    "titulo": "Nota curta",
+    "texto": "Dólar."
+  },
+  {
+    "id": 52,
+    "motivo": "duplicata da notícia id 9",
+    "titulo": "Gasolina sobe 1,8% nas bombas e pesa no índice de preços de outubro",
+    "texto": "O preço médio da gasolina nos postos subiu 1,8% em outubro, após reajuste nas refinarias, e foi o item de maior impacto individual no IPCA do mês, que fechou em 0,56%. O etanol também ficou mais caro, com alta de 2,4%. O grupo Transportes responde por boa parte da aceleração da inflação mensal e deve continuar em evidência nas próximas leituras."
+  }
+]

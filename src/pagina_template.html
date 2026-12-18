@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de resultados · Desafio FGV IBRE</title>
+<meta name="description" content="Painel de resultados do desafio técnico de Ciência de Dados do FGV IBRE: limpeza de texto, embeddings, busca semântica e classificação de temas, etapa por etapa, com cada número medido e comparado.">
+<meta name="theme-color" content="#fafafa">
+<style>
+@font-face { font-family: "Cal Sans"; src: url("vendor/calsans.woff2") format("woff2");
+  font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("vendor/geistmono.woff2") format("woff2");
+  font-weight: 400 600; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --bg: #fafafa; --card: #ffffff; --soft: #f5f5f5; --soft-2: #efefef;
+  --line: #ebebeb; --line-2: #dedede; --grid: #e7e7e7;
+  --fg: #262626; --fg-2: #525252; --fg-3: #6b6b6b;
+  --ind: #615fff; --ind-ink: #4845d6; --ind-50: #f3f4ff; --ind-100: #e4e7ff; --ind-200: #c9cfff; --ind-300: #a3a8ff;
+  --pos: #00bc7d; --pos-ink: #00784f; --pos-50: #e8f7f0;
+  --neg: #fb2c36; --neg-ink: #c4232b; --neg-50: #fdeeee;
+  --m-tfidf: #0090a9; --m-bm25: #d48300; --m-sem: #615fff; --m-hib: #b24393;
+  --seq-0: #f7f7f8; --seq-1: #eef0ff; --seq-2: #dfe2ff; --seq-3: #c8ccff; --seq-4: #aab0ff; --ind-strong: #5552e6;
+  --sans: "Cal Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r: 16px; --r-sm: 10px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 1px 3px rgba(0, 0, 0, .03);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16.5px/1.6 var(--sans); font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--ind-100); color: var(--fg); }
+:focus-visible { outline: 2px solid var(--ind); outline-offset: 2px; border-radius: 6px; }
+a { color: var(--ind-ink); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+code { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--fg); }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+@media (max-width: 700px) { .wrap { padding: 0 18px; } }
+.muted { color: var(--fg-3); }
+.hidden { display: none !important; }
+
+/* ---------- navegação */
+.nav { position: sticky; top: 0; z-index: 30; background: rgba(250, 250, 250, .86); backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 600; margin-right: auto; white-space: nowrap; font-size: 15.5px; }
+.brand:hover { text-decoration: none; }
+.brand-mark { width: 22px; height: 22px; border-radius: 7px; background: var(--ind); display: grid; place-items: center; }
+.brand-mark svg { width: 13px; height: 13px; }
+.brand .sub { color: var(--fg-3); font-weight: 400; }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a { color: var(--fg-2); white-space: nowrap; font-size: 14.5px; padding: 6px 10px; border-radius: 8px; transition: background-color .15s, color .15s; }
+.nav-links a:hover { background: var(--soft-2); color: var(--fg); text-decoration: none; }
+.nav-links a.on { color: var(--fg); background: var(--soft-2); }
+.gh { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-size: 14.5px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--card); padding: 6px 12px; border-radius: 9px; }
+.gh:hover { text-decoration: none; background: var(--soft); }
+.gh svg { width: 16px; height: 16px; fill: currentColor; }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--ind); transform-origin: 0 50%; transform: scaleX(0); }
+@media (max-width: 980px) { .nav-links { display: none; } }
+@media (max-width: 560px) { .brand .sub { display: none; } }
+
+/* ---------- topo */
+.hero { padding: 64px 0 40px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--fg-2); background: var(--card);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 12px 4px 5px; }
+.pill b { white-space: nowrap; font-weight: 500; font-size: 12px; color: var(--ind-ink); background: var(--ind-50); border-radius: 999px; padding: 2px 8px; }
+h1 { font-weight: 600; font-size: clamp(38px, 5.4vw, 66px); line-height: 1.06; letter-spacing: -.022em; margin: 22px 0 18px; max-width: 15em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--ind-strong); }
+.lead { font-size: 19px; line-height: 1.55; color: var(--fg-2); margin: 0 0 14px; max-width: 40em; }
+.byline { color: var(--fg-3); margin: 0 0 26px; font-size: 15px; }
+.byline b { color: var(--fg); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 11px;
+  font: 500 15px var(--sans); cursor: pointer; border: 1px solid transparent; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, transform .15s var(--ease); }
+.btn:hover { text-decoration: none; }
+.btn svg { width: 15px; height: 15px; }
+.btn-dark { background: var(--fg); color: #fff; }
+.btn-dark:hover { background: #3a3a3a; }
+.btn-line { background: var(--card); border-color: var(--line-2); color: var(--fg); }
+.btn-line:hover { background: var(--soft); }
+.btn:active { transform: translateY(1px); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; }
+.meta span { font-size: 13.5px; color: var(--fg-2); background: var(--soft-2); border-radius: 8px; padding: 4px 10px; }
+.meta b { color: var(--fg); font-weight: 500; }
+
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+.kpi { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 16px;
+  box-shadow: var(--shadow); color: var(--fg); transition: border-color .2s, transform .2s var(--ease); }
+.kpi:hover { text-decoration: none; border-color: var(--ind-200); transform: translateY(-2px); }
+.kpi-step { font-size: 12.5px; color: var(--fg-3); display: flex; justify-content: space-between; gap: 8px; }
+.kpi-step span:last-child { color: var(--ind-ink); opacity: 0; transition: opacity .2s; }
+.kpi:hover .kpi-step span:last-child, .kpi:focus-visible .kpi-step span:last-child { opacity: 1; }
+.kpi-name { font-weight: 500; font-size: 15px; line-height: 1.3; margin-top: 6px; }
+.kpi-val { font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -.03em; margin-top: 16px; white-space: nowrap; }
+.kpi-val small { font-size: 14px; font-weight: 400; color: var(--fg-3); letter-spacing: 0; margin-left: 6px; }
+.kpi-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 13px; color: var(--fg-3); }
+.kpi-ctx { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line-2); font-size: 13.5px; line-height: 1.45; color: var(--fg-2); }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; border-radius: 7px; padding: 2px 7px; }
+.delta svg { width: 8px; height: 8px; fill: currentColor; }
+.delta.up { color: var(--pos-ink); background: var(--pos-50); }
+.delta.neu { color: var(--fg-2); background: var(--soft-2); }
+.kpi-foot { font-size: 13.5px; color: var(--fg-3); margin: 14px 0 0; }
+
+/* ---------- roteiro */
+.road { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; position: relative; }
+.road::before { content: ""; position: absolute; left: 24px; right: 24px; top: 33px; border-top: 1px dashed var(--line-2); }
+.stp { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow);
+  color: var(--fg); display: flex; flex-direction: column; transition: border-color .2s; }
+.stp:hover { text-decoration: none; border-color: var(--ind-200); }
+.stp-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px;
+  background: var(--ind-50); color: var(--ind-ink); border: 1px solid var(--ind-100); }
+.stp-k { font-size: 12.5px; color: var(--fg-3); margin-top: 14px; }
+.stp h3 { margin: 2px 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.stp p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.stp-r { margin-top: auto; font-size: 13.5px; color: var(--fg); background: var(--soft); border-radius: 9px; padding: 8px 10px; line-height: 1.4; }
+@media (max-width: 1000px) {
+  .road { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .road::before { left: 33px; right: auto; top: 24px; bottom: 24px; border-top: 0; border-left: 1px dashed var(--line-2); }
+  .stp { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; }
+  .stp > :not(.stp-n) { grid-column: 2; }
+  .stp-n { grid-row: 1 / span 2; }
+  .stp-k { margin-top: 4px; }
+}
+
+/* ---------- seções */
+section.sec { padding: 88px 0 80px; border-top: 1px solid var(--line); }
+.sec-head { margin-bottom: 32px; max-width: 52em; }
+h2 { display: flex; align-items: flex-start; gap: 14px; font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; letter-spacing: -.018em; margin: 0 0 14px; text-wrap: balance; }
+h2 .n { flex: none; width: 36px; height: 36px; margin-top: 2px; border-radius: 11px; display: grid; place-items: center; font-size: 17px; letter-spacing: 0;
+  background: var(--ind); color: #fff; }
+h2 .n.alt { background: var(--card); color: var(--ind-ink); border: 1px solid var(--ind-200); }
+.sec-sub { font-size: 17.5px; line-height: 1.6; color: var(--fg-2); margin: 0; }
+.sec-sub b { color: var(--fg); font-weight: 500; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.card-h { padding: 18px 20px 0; }
+.card-h h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.card-h p { margin: 4px 0 0; color: var(--fg-3); font-size: 14.5px; line-height: 1.5; }
+.card-b { padding: 16px 20px 20px; }
+.gap { height: 16px; }
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+@media (max-width: 960px) { .split { grid-template-columns: minmax(0, 1fr); } .map-wrap { position: static !important; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--fg-2); font-size: 13.5px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.note { color: var(--fg-3); font-size: 14px; line-height: 1.55; margin: 12px 0 0; }
+.takeaway { margin-top: 28px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; background: var(--ind-50); border: 1px solid var(--ind-100);
+  border-radius: var(--r); padding: 18px 20px; }
+.takeaway svg { width: 20px; height: 20px; color: var(--ind); margin-top: 2px; }
+.takeaway h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 600; }
+.takeaway p { margin: 0; color: var(--fg-2); font-size: 15.5px; line-height: 1.6; }
+.takeaway p b { color: var(--fg); font-weight: 500; }
+.next { display: flex; justify-content: flex-end; margin-top: 18px; }
+.next a { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 11px; padding: 9px 14px; font-size: 14.5px; }
+.next a span { color: var(--fg-3); }
+.next a:hover { text-decoration: none; border-color: var(--ind-200); }
+.next svg { width: 14px; height: 14px; color: var(--ind); }
+
+/* controles no estilo do Bklit */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--soft-2); border-radius: 11px; padding: 3px; }
+.seg button { font: 500 14px var(--sans); color: var(--fg-3); background: transparent; border: 0; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px; transition: color .15s, background-color .15s, box-shadow .15s; }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 1px rgba(0, 0, 0, .03); }
+.seg button i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 400 14px var(--sans); color: var(--fg-2); background: var(--card); border: 1px solid var(--line-2); border-radius: 999px;
+  padding: 5px 12px; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
+.chip:hover { color: var(--fg); background: var(--soft); }
+.chip[aria-pressed="true"] { background: var(--ind-50); color: var(--ind-ink); border-color: var(--ind-200); }
+.chip .star { color: var(--ind-ink); margin-left: 6px; }
+select, input[type=search] { font: 400 15.5px var(--sans); color: var(--fg); background: var(--card); border: 1px solid var(--line-2);
+  border-radius: 11px; padding: 9px 12px; min-width: 0; height: 42px; }
+input[type=search]::placeholder { color: var(--fg-3); }
+input[type=search]:focus, select:focus { outline: none; border-color: var(--ind-300); box-shadow: 0 0 0 4px var(--ind-50); }
+
+/* ---------- limpeza */
+.clean-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.clean-ctl label { font-size: 14px; color: var(--fg-3); }
+.clean-ctl select { flex: 1 1 380px; }
+.clean-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.clean-body > div { padding: 16px 20px 20px; min-width: 0; }
+.clean-body > div + div { border-left: 1px solid var(--line); }
+@media (max-width: 960px) { .clean-body { grid-template-columns: minmax(0, 1fr); } .clean-body > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+.pane-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 14px; color: var(--fg-3); }
+.counter { font-weight: 600; font-size: 18px; color: var(--fg); letter-spacing: -.01em; }
+.raw { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: 12.5px/1.75 var(--mono);
+  color: var(--fg-2); white-space: pre-wrap; word-break: break-word; max-height: 440px; overflow: auto; min-height: 280px; }
+.raw .tg { color: #8a8a8a; }
+.raw .ent { color: var(--m-hib); }
+.raw .x { color: var(--neg-ink); text-decoration: line-through; text-decoration-color: rgba(196, 35, 43, .45); opacity: .55; }
+.raw .fix { color: var(--ind-ink); background: var(--ind-100); border-radius: 3px; }
+.clean { font-size: 16px; line-height: 1.7; }
+.clean .ck { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--fg-3); margin-bottom: 10px; }
+.clean h4 { margin: 0 0 8px; font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.clean p { margin: 0; color: var(--fg-2); }
+.clean .cm2 { font-size: 13.5px; color: var(--fg-3); margin-top: 12px; }
+.badge { display: inline-block; font-size: 12.5px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.b-cat { background: var(--soft-2); color: var(--fg-2); }
+.r2 { background: var(--ind-50); color: var(--ind-ink); box-shadow: inset 0 0 0 1px var(--ind-100); }
+.r1 { background: #fff7e6; color: #8a5600; box-shadow: inset 0 0 0 1px #fbe3b3; }
+.r0 { background: transparent; color: var(--fg-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--fg-3); font-weight: 500; font-size: 13.5px; background: var(--soft); }
+tr:last-child td { border-bottom: 0; }
+.tbl { overflow-x: auto; border-radius: var(--r); }
+.tbl.framed { border: 1px solid var(--line); border-radius: 12px; }
+
+/* brush: faixa com a visão geral e janela arrastável, no padrão do Bklit UI */
+.brush-wrap { margin-top: 8px; }
+.brush { position: relative; height: 64px; user-select: none; touch-action: none; }
+.brush svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.brush .dim { position: absolute; top: 0; bottom: 0; background: rgba(250, 250, 250, .55); backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px); pointer-events: none; }
+.brush .sel { position: absolute; top: 0; bottom: 0; border: 1px solid var(--line-2); border-radius: 6px; cursor: grab;
+  background: repeating-linear-gradient(-45deg, rgba(97, 95, 255, .09) 0 1px, transparent 1px 6px); }
+.brush .sel:active { cursor: grabbing; }
+.brush .hd { position: absolute; top: 50%; width: 14px; height: 36px; margin: -18px 0 0 -7px; cursor: ew-resize; display: grid; place-items: center; border-radius: 6px; }
+.brush .hd::after { content: ""; width: 4px; height: 24px; border-radius: 4px; background: #a3a3a3; transition: background-color .15s; pointer-events: none; }
+.brush .hd:hover::after, .brush .hd:focus-visible::after { background: var(--ind); }
+.brush-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 13.5px; color: var(--fg-3); }
+
+/* ---------- gráficos */
+svg text { fill: var(--fg-3); font-family: var(--sans); }
+svg .gl { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 4; }
+.chart { width: 100%; display: block; overflow: visible; }
+.scroll-x { overflow-x: auto; }
+.tip { position: fixed; z-index: 60; pointer-events: none; background: var(--card); color: var(--fg); font-size: 13.5px; line-height: 1.45;
+  padding: 9px 12px; border-radius: 11px; max-width: 320px; opacity: 0; transition: opacity .12s; border: 1px solid var(--line);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .18); }
+.tip b { font-weight: 600; }
+
+/* ---------- busca */
+.console { padding: 18px 20px 20px; }
+.qrow { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.qrow .search { position: relative; flex: 1 1 320px; }
+.qrow .search svg { position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); stroke: var(--fg-3); fill: none; stroke-width: 2; }
+.qrow input { width: 100%; padding-left: 38px; }
+.status { margin: 14px 0 0; padding: 10px 14px; border-radius: 11px; background: var(--soft); color: var(--fg-2); font-size: 14.5px; }
+.status b { color: var(--fg); font-weight: 500; }
+.results { margin-top: 12px; display: grid; gap: 8px; }
+.res { border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; background: var(--card); }
+.res .rk { width: 26px; height: 26px; border-radius: 8px; background: var(--soft-2); display: grid; place-items: center; font-weight: 600; font-size: 13.5px; color: var(--fg-2); }
+.res .tt { font-weight: 500; line-height: 1.4; }
+.res .sc { font: 12.5px var(--mono); color: var(--fg-3); padding-top: 3px; white-space: nowrap; }
+.res .meta2 { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--fg-3); }
+.res details { grid-column: 2 / -1; }
+.res summary { cursor: pointer; color: var(--ind-ink); font-size: 14px; margin-top: 2px; }
+.res details p { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); }
+.res .neigh { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); font-size: 14px; }
+.map-wrap { padding: 18px 20px; position: sticky; top: 80px; }
+.map-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.map-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+#map { width: 100%; aspect-ratio: 1 / 1; display: block; margin-top: 6px; border-radius: 12px;
+  background: radial-gradient(circle, #e2e2e2 1px, transparent 1.3px) 0 0 / 14px 14px; }
+#map .dot { cursor: pointer; transition: opacity .2s; }
+#map .lk { stroke: var(--ind); stroke-width: 1.3; opacity: .55; }
+.map-pick { min-height: 60px; font-size: 14px; color: var(--fg-2); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; line-height: 1.5; }
+.map-pick b { color: var(--fg); font-weight: 500; }
+.cats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.cats .chip { font-size: 13px; padding: 3px 10px; }
+
+/* avaliação */
+.bar-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 16px 20px 0; }
+.heat { min-width: 640px; }
+.heat td, .heat th { padding: 9px 12px; }
+.heat td.v { text-align: center; font-size: 14px; min-width: 76px; border-left: 3px solid var(--card); }
+.heat td.v.top { font-weight: 600; }
+.heat .nova { font-size: 12px; color: var(--ind-ink); background: var(--ind-50); border-radius: 6px; padding: 1px 6px; margin-left: 8px; vertical-align: 1px; }
+
+/* classificação */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.stat { padding: 18px 20px; }
+.stat .v { font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -.03em; }
+.stat .v small { font-size: 14px; color: var(--fg-3); font-weight: 400; letter-spacing: 0; }
+.stat .l { color: var(--fg-2); font-size: 14.5px; margin-top: 8px; line-height: 1.5; }
+@media (max-width: 820px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+.cm { display: grid; gap: 4px; font-size: 13px; min-width: 520px; }
+.cm .cell { aspect-ratio: 1.6; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; font-size: 15px;
+  cursor: pointer; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .15s; }
+.cm .cell:hover, .cm .cell.sel { box-shadow: inset 0 0 0 1.5px var(--fg); }
+.cm .hd { color: var(--fg-3); font-size: 12.5px; line-height: 1.2; display: flex; align-items: center; }
+.cm .hd.col { justify-content: center; text-align: center; padding-bottom: 6px; }
+@media (max-width: 640px) { .cm { min-width: 0; } .cm .cell { aspect-ratio: 1; font-size: 14px; } .cm .hd { font-size: 11.5px; } }
+.cm-list ul { margin: 0; padding-left: 18px; }
+.cm-list li { margin: 8px 0; color: var(--fg); }
+.cm-t { font-weight: 600; margin-bottom: 4px; }
+.terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .terms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .terms { grid-template-columns: minmax(0, 1fr); } }
+.term { padding: 16px 18px; }
+.term .th { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 14.5px; font-weight: 500; }
+.term .rc { color: var(--fg-3); font-weight: 400; font-size: 13.5px; }
+.term .w { display: inline-block; font: 12.5px var(--mono); color: var(--fg-2); background: var(--soft); border: 1px solid var(--line); border-radius: 7px; padding: 2px 7px; margin: 0 4px 6px 0; }
+.sub-h { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.sub-p { margin: 4px 0 14px; color: var(--fg-3); font-size: 14.5px; }
+
+/* previsões */
+.prev { min-width: 760px; }
+.prev .conf { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+.cbar { position: relative; flex: 1; height: 6px; background: var(--soft-2); border-radius: 4px; }
+.cbar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ind); border-radius: 4px; }
+.cbar em { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--fg-3); }
+.prev .cv { font-weight: 500; min-width: 40px; text-align: right; }
+.flag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; color: var(--neg-ink); background: var(--neg-50); border-radius: 7px; padding: 1px 7px; margin-top: 4px; }
+.flag svg { width: 8px; height: 8px; fill: currentColor; }
+.agree { color: var(--fg-3); font-size: 14px; }
+.disagree { color: var(--neg-ink); font-size: 14px; }
+
+/* fechamento */
+.close { padding: 88px 0 96px; border-top: 1px solid var(--line); }
+.cmd { display: flex; align-items: stretch; margin: 26px 0 20px; max-width: 900px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
+.cmd pre { margin: 0; flex: 1; padding: 16px 18px; font: 14px/1.8 var(--mono); color: var(--fg); overflow-x: auto; }
+.cmd pre span { color: var(--fg-3); user-select: none; }
+.cmd pre span#cmd-url { color: var(--fg); user-select: text; }
+.cmd button { border: 0; border-left: 1px solid var(--line); background: var(--soft); color: var(--fg); font: 500 14px var(--sans); padding: 0 18px; cursor: pointer; min-width: 96px; }
+.cmd button:hover { background: var(--soft-2); }
+footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--fg-3); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#topo"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4 3 3 5-6"/></svg></span>Painel de resultados<span class="sub">· Desafio FGV IBRE</span></a>
+  <nav class="nav-links" aria-label="Seções">
+    <a href="#roteiro">Roteiro</a><a href="#limpeza">Limpeza</a><a href="#busca">Busca</a><a href="#avaliacao">Avaliação</a><a href="#classificacao">Classificação</a><a href="#previsoes">Previsões</a>
+  </nav>
+  <a class="gh" id="gh-nav" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  <div class="progress" id="progress"></div>
+</div></header>
+
+<main id="topo">
+<section class="hero" aria-labelledby="titulo"><div class="wrap">
+  <span class="pill rv"><b>Desafio técnico</b>Estágio em Ciência de Dados · FGV IBRE</span>
+  <h1 id="titulo" class="rv">Painel de resultados do <em>desafio FGV IBRE</em></h1>
+  <p class="lead rv" id="lead"></p>
+  <p class="byline rv" id="byline"></p>
+  <div class="actions rv">
+    <a class="btn btn-dark" href="#roteiro">Ver o roteiro
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
+    <a class="btn btn-line" id="gh-hero" href="#">Código no GitHub</a>
+  </div>
+  <div class="meta rv" id="meta"></div>
+  <div class="kpis" id="kpis" aria-label="Resultados principais"></div>
+  <p class="kpi-foot" id="kpi-foot"></p>
+</div></section>
+
+<section class="sec" id="roteiro"><div class="wrap">
+  <div class="sec-head">
+    <h2>Roteiro da análise</h2>
+    <p class="sec-sub">O enunciado pede quatro etapas e uma entrega. Este painel segue a mesma ordem: cada parte explica o que foi feito, mostra o resultado e termina com um resumo do que ele significa. Clique numa etapa para ir direto a ela.</p>
+  </div>
+  <div class="road" id="road"></div>
+</div></section>
+
+<section class="sec" id="limpeza"><div class="wrap">
+  <div class="sec-head">
+    <h2><span class="n">1</span>Limpeza: do HTML coletado ao texto limpo</h2>
+    <p class="sec-sub" id="limpeza-sub"></p>
+  </div>
+  <div class="card">
+    <div class="clean-ctl">
+      <label for="sel-noticia">Notícia</label>
+      <select id="sel-noticia"></select>
+      <button class="btn btn-line" id="replay" type="button">Rodar a limpeza</button>
+    </div>
+    <div class="clean-body">
+      <div>
+        <div class="pane-h">
+          <span>Texto bruto</span>
+          <span><span class="counter" id="cnt"></span> caracteres</span>
+        </div>
+        <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--neg)"></i>Removido</span><span><i style="background:var(--ind-200)"></i>Acento decodificado</span><span><i style="background:var(--line-2)"></i>Mantido</span></div>
+        <div class="raw" id="raw" aria-label="Texto bruto da notícia, com o que a limpeza remove riscado"></div>
+      </div>
+      <div>
+        <div class="pane-h"><span>Depois da limpeza</span></div>
+        <div class="clean" id="slip"></div>
+      </div>
+    </div>
+  </div>
+  <div class="gap"></div>
+  <div class="card">
+    <div class="card-h"><h3>Quanto de cada notícia era ruído</h3><p id="len-sub"></p></div>
+    <div class="card-b">
+      <div class="legend" style="margin-bottom:8px"><span><i style="background:var(--line-2)"></i>Texto bruto</span><span><i style="background:var(--ind)"></i>Texto limpo</span></div>
+      <svg class="chart" id="len-chart" height="240" role="img" aria-label="Tamanho de cada notícia antes e depois da limpeza"></svg>
+      <div class="brush-wrap">
+        <div class="brush" id="brush">
+          <svg id="brush-svg" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="dim" id="dim-l"></div><div class="dim" id="dim-r"></div>
+          <div class="sel" id="br-sel" aria-hidden="true"></div>
+          <div class="hd" id="br-a" role="slider" tabindex="0" aria-label="Início do intervalo de notícias"></div>
+          <div class="hd" id="br-b" role="slider" tabindex="0" aria-label="Fim do intervalo de notícias"></div>
+        </div>
+        <div class="brush-info"><span id="brush-info"></span><span>Arraste a faixa ou as alças para aproximar; nas alças, as setas do teclado também funcionam.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="gap"></div>
+  <div class="card">
+    <div class="card-h"><h3>Registros descartados</h3><p>Duplicatas e textos vazios saem antes de qualquer modelo, para que nenhuma notícia conte duas vezes.</p></div>
+    <div class="card-b"><div class="tbl framed"><table><thead><tr><th>ID</th><th>Título</th><th>Motivo</th></tr></thead><tbody id="descartes"></tbody></table></div></div>
+  </div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-limpeza"></p></div></div>
+  <div class="next"><a href="#busca"><span>Próxima etapa</span>Embeddings e busca semântica<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+</div></section>
+
+<section class="sec" id="busca"><div class="wrap">
+  <div class="sec-head">
+    <h2><span class="n">2</span>Embeddings e busca: procurar pelo significado</h2>
+    <p class="sec-sub" id="busca-sub"></p>
+  </div>
+  <div class="split">
+    <div class="card console">
+      <div class="qrow">
+        <label class="search"><span class="hidden">Consulta</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+          <input type="search" id="q" autocomplete="off" placeholder="Digite uma consulta ou escolha uma abaixo"></label>
+        <div class="seg" id="metodo" role="group" aria-label="Método de busca"></div>
+      </div>
+      <div class="chips" id="q-chips"></div>
+      <div class="status" id="status" role="status"></div>
+      <div class="results" id="results" aria-live="polite"></div>
+    </div>
+    <div class="card map-wrap" id="map-panel">
+      <div class="map-head"><h3>Mapa semântico</h3><span class="muted" style="font-size:13.5px" id="map-var"></span></div>
+      <svg id="map" viewBox="0 0 400 400" role="img" aria-label="As 60 notícias projetadas em duas dimensões a partir dos embeddings"></svg>
+      <div class="cats" id="cats"></div>
+      <div class="map-pick" id="map-pick"></div>
+    </div>
+  </div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-busca"></p></div></div>
+  <div class="next"><a href="#avaliacao"><span>Próxima etapa</span>Avaliação da busca<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+</div></section>
+
+<section class="sec" id="avaliacao"><div class="wrap">
+  <div class="sec-head">
+    <h2><span class="n alt">+</span>Avaliação da busca: medida, não comentada</h2>
+    <p class="sec-sub" id="aval-sub"></p>
+  </div>
+  <div class="card">
+    <div class="bar-head">
+      <div class="legend" id="aval-legend"></div>
+      <div class="seg" id="aval-conj" role="group" aria-label="Conjunto de consultas">
+        <button type="button" aria-pressed="true" data-v="geral">Todas as 12</button><button type="button" aria-pressed="false" data-v="novas">Só as novas</button>
+      </div>
+    </div>
+    <div class="card-b"><svg class="chart" id="aval-chart" height="320" role="img" aria-label="P@3, MRR e nDCG@5 por método de busca"></svg>
+      <p class="note">A relevância foi anotada à mão: 2 = muito relevante, 1 = parcialmente. P@3 é a fração do top-3 que é relevante; MRR é 1 dividido pela posição do primeiro relevante; nDCG@5 mede a qualidade da ordem dos 5 primeiros (1 = ordem perfeita).</p></div>
+  </div>
+  <div class="gap"></div>
+  <div class="card">
+    <div class="card-h"><h3>Consulta a consulta (nDCG@5)</h3><p id="heat-sub"></p></div>
+    <div class="card-b"><div class="tbl framed"><table class="heat" id="heat"></table></div></div>
+  </div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-aval"></p></div></div>
+  <div class="next"><a href="#classificacao"><span>Próxima etapa</span>Classificação de temas<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+</div></section>
+
+<section class="sec" id="classificacao"><div class="wrap">
+  <div class="sec-head">
+    <h2><span class="n">4</span>Classificação: qual é o tema da notícia</h2>
+    <p class="sec-sub" id="class-sub"></p>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h"><h3>F1-macro por modelo</h3><p>Validação cruzada repetida (4 folds × 25), sem aninhamento.</p></div>
+      <div class="card-b">
+        <div class="legend" style="margin-bottom:8px"><span><i style="background:var(--ind)"></i>Embeddings (bônus)</span><span><i style="background:#b8b8b8"></i>TF-IDF</span><span><i style="background:var(--soft-2)"></i>Baselines triviais</span><span><i style="background:#b8b8b8;box-shadow:0 0 0 1.5px var(--fg)"></i>Modelo final</span><span><i style="background:var(--fg-3);height:2px;vertical-align:4px"></i>± 1 desvio</span></div>
+        <svg class="chart" id="comp-chart" role="img" aria-label="F1-macro por modelo"></svg>
+        <p class="note" id="comp-note"></p>
+      </div>
+    </div>
+    <div class="card" id="fold-col">
+      <div class="card-h"><h3>Mesma CV aninhada, fold a fold</h3><p>TF-IDF contra embeddings nas mesmas notícias de teste.</p></div>
+      <div class="card-b">
+        <div class="legend" style="margin-bottom:8px"><span><i style="background:var(--pos)"></i>Embeddings melhor</span><span><i style="background:var(--line-2)"></i>Empate</span><span><i style="background:var(--neg)"></i>Embeddings pior</span></div>
+        <svg class="chart" id="fold-chart" height="400" role="img" aria-label="F1 por fold: TF-IDF contra embeddings"></svg>
+        <p class="note" id="fold-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="gap"></div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h"><h3>Onde o modelo final erra</h3><p>Previsões leave-one-out: cada notícia é classificada por um modelo treinado nas outras 47. Linhas: tema real; colunas: tema previsto. Clique numa célula para ver as notícias.</p></div>
+      <div class="card-b scroll-x"><div class="cm" id="cm"></div></div>
+    </div>
+    <div class="card cm-list"><div class="card-b"><div class="cm-t" id="cm-titulo"></div><div id="cm-lista" class="muted"></div></div></div>
+  </div>
+  <div class="gap"></div>
+  <h3 class="sub-h">Palavras que mais pesam em cada tema</h3>
+  <p class="sub-p">Os maiores coeficientes da regressão logística final, com o recall leave-one-out de cada tema.</p>
+  <div class="terms" id="termos"></div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-class"></p></div></div>
+  <div class="next"><a href="#previsoes"><span>Entrega</span>Previsões das 12 notícias sem tema<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+</div></section>
+
+<section class="sec" id="previsoes"><div class="wrap">
+  <div class="sec-head">
+    <h2><span class="n alt">✓</span>Entrega: as 12 notícias sem tema</h2>
+    <p class="sec-sub" id="prev-sub"></p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Confiança contra acerto</h3><p>Cada ponto é uma previsão; a faixa à direita da linha tracejada é a zona de confiança ≥ 0,25.</p></div>
+    <div class="card-b scroll-x"><svg class="chart" id="conf-chart" height="250" style="min-width:700px" role="img" aria-label="Confiança das previsões leave-one-out e das 12 previsões novas"></svg>
+      <p class="note" id="conf-note"></p></div>
+  </div>
+  <div class="gap"></div>
+  <div class="card"><div class="tbl"><table class="prev" id="prev-table"></table></div></div>
+  <div class="takeaway"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+    <div><h3>O que isso mostra</h3><p id="tk-prev"></p></div></div>
+</div></section>
+
+<section class="close"><div class="wrap">
+  <h2>Tudo nesta página sai de um comando</h2>
+  <p class="sec-sub" id="close-sub" style="max-width:48em"></p>
+  <div class="cmd"><pre id="cmd-text"><span>$ </span>git clone <span id="cmd-url"></span>
+<span>$ </span>pip install -r requirements.txt
+<span>$ </span>python main.py</pre><button type="button" id="copy">Copiar</button></div>
+  <div class="actions"><a class="btn btn-dark" id="gh-close" href="#">Ver o repositório</a><a class="btn btn-line" href="#topo">Voltar ao topo</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap" id="rodape"></div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>
+const D = /*__DADOS__*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (v, d = 2) => v == null ? "–" : v.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (v, d = 0) => fmt(v * 100, d) + "%";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const cap1 = (s) => { s = String(s ?? ""); return s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1); };
+const dataBR = (s) => s.split("-").reverse().join("/");
+// "TF-IDF palavras + caracteres + LogisticRegression {'C': 1.0}" → texto legível
+const nomeModelo = (m) => m.replace(/LogisticRegression \{'C': ([\d.]+)\}/, (_, c) => `regressão logística (C = ${fmt(+c, 0)})`).replace(/LinearSVC \{'C': ([\d.]+)\}/, (_, c) => `SVM linear (C = ${c})`).replace(/^TF-IDF (.+?) \+ (regressão|SVM)/, "TF-IDF de $1 com $2");
+const N = Object.fromEntries(D.noticias.map((n) => [n.id, n]));
+const C = D.classificacao, B = D.busca;
+const temEmb = Object.keys(D.vizinhos).length > 0;
+const G = window.gsap, RM = matchMedia("(prefers-reduced-motion: reduce)").matches, MOV = !!G && !RM;
+if (G && window.ScrollTrigger) G.registerPlugin(ScrollTrigger);
+const tri = (up = true) => `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${up ? "M5 1l4.5 8h-9z" : "M5 9L.5 1h9z"}"/></svg>`;
+const quandoVisivel = (el, fn) => {
+  if (MOV && window.ScrollTrigger) ScrollTrigger.create({trigger: el, start: "top 85%", once: true, onEnter: fn});
+  else fn();
+};
+const repo = D.autor.github + "/desafio-ciencia-de-dados-ibre";
+["#gh-nav", "#gh-hero", "#gh-close"].forEach((s) => $(s).href = repo);
+
+// ---------- tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", (e) => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 10), y = e.clientY + 18 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 18;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+
+// ---------- números usados em várias partes
+const baseAcaso = C && C.comparacao.find((r) => r.modelo.includes("sorteio"));
+const geral = B && B.geral, SEM = "Semântica (E5)";
+const oof = C ? C.confianca_oof : [];
+const acima = oof.filter((x) => x.confianca >= .25), acertAcima = acima.filter((x) => x.acerto).length, accAcima = acima.length ? acertAcima / acima.length : null;
+const totBruto = D.noticias.reduce((a, n) => a + n.bruto.length, 0), totLimpo = D.noticias.reduce((a, n) => a + n.texto.length, 0), ruido = 1 - totLimpo / totBruto;
+const dpConsultas = (m, k) => { const v = B.por_consulta.filter((r) => r["método"] === m).map((r) => r[k]), mu = v.reduce((a, x) => a + x, 0) / v.length;
+  return Math.sqrt(v.reduce((a, x) => a + (x - mu) ** 2, 0) / (v.length - 1)); };
+const wilson = (k, n, z = 1.96) => { const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - h, c + h]; };
+const nConsultas = B ? Object.keys(B.julgamentos).length : 0;
+const emb = C && C.aninhada_embeddings;
+const foldsMelhor = emb ? emb.folds_f1.filter((v, i) => v > C.aninhada_tfidf.folds_f1[i] + 1e-9).length : 0;
+const prevAcima = C ? C.previsoes.filter((p) => p.confianca >= .25).length : 0;
+
+// ---------- topo
+$("#lead").textContent = `Este painel apresenta, etapa por etapa, a solução do desafio técnico de Ciência de Dados: limpar ${D.n_brutos} notícias econômicas coletadas da web, representá-las com embeddings, construir uma busca semântica e treinar um classificador de temas. Cada número vem acompanhado da referência contra a qual foi medido.`;
+$("#byline").innerHTML = `Por <b>${esc(D.autor.nome)}</b> · Gerado por <code>python main.py</code> em ${dataBR(D.gerado_em)}`;
+$("#meta").innerHTML = [
+  `<span><b>${D.n_brutos}</b> notícias brutas</span>`,
+  `<span><b>${D.noticias.length}</b> notícias limpas</span>`,
+  C && `<span><b>${C.classes.length}</b> temas</span>`,
+  `<span>Modelo <b>${esc(D.modelo.split("/").pop())}</b></span>`,
+  B && `<span><b>${nConsultas}</b> consultas anotadas</span>`,
+].filter(Boolean).join("");
+
+const linhas = [
+  {passo: "Etapa 1", href: "#limpeza", nome: "Notícias limpas", ctx: `${D.descartes.length} registros descartados (duplicatas e texto vazio); ${pct(ruido)} dos caracteres eram ruído.`,
+    de: D.n_brutos, para: D.noticias.length, int: true, neutro: true, ref: `De ${D.n_brutos} brutas`},
+  geral && {passo: "Etapa 3", href: "#avaliacao", nome: "nDCG@5 da busca semântica", ctx: `Qualidade da ordem dos 5 primeiros resultados, em ${nConsultas} consultas anotadas.`,
+    de: geral["TF-IDF"]["nDCG@5"], para: geral[SEM]["nDCG@5"], dp: dpConsultas(SEM, "nDCG@5"), ref: `TF-IDF ${fmt(geral["TF-IDF"]["nDCG@5"])}`},
+  geral && {passo: "Etapa 3", href: "#avaliacao", nome: "P@3 da busca semântica", ctx: "Fração dos 3 primeiros resultados que é relevante, nas mesmas consultas.",
+    de: geral["TF-IDF"]["P@3"], para: geral[SEM]["P@3"], dp: dpConsultas(SEM, "P@3"), ref: `TF-IDF ${fmt(geral["TF-IDF"]["P@3"])}`},
+  C && {passo: "Etapa 4", href: "#classificacao", nome: "F1-macro do classificador TF-IDF", ctx: "Validação cruzada aninhada, 4 folds × 5 repetições.",
+    de: baseAcaso.f1_macro, para: C.aninhada_tfidf.f1, dp: C.aninhada_tfidf.f1_dp, ref: `Acaso ${fmt(baseAcaso.f1_macro)}`},
+  C && emb && {passo: "Bônus", href: "#classificacao", nome: "F1-macro com embeddings", ctx: `Mesma CV aninhada; melhor que o TF-IDF em ${foldsMelhor} de ${emb.folds_f1.length} folds.`,
+    de: C.aninhada_tfidf.f1, para: emb.f1, dp: emb.f1_dp, ref: `TF-IDF ${fmt(C.aninhada_tfidf.f1)}`},
+].filter(Boolean);
+const showVal = (l, v) => l.int ? String(Math.round(v)) : fmt(v);
+$("#kpis").innerHTML = linhas.map((l, i) => {
+  const r2 = (v) => Math.round(v * 100) / 100, d = l.int ? l.para - l.de : r2(l.para) - r2(l.de);
+  const dTxt = l.int ? `${d > 0 ? "+" : "−"}${Math.abs(d)}` : `${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}`;
+  return `<a class="kpi" href="${l.href}" id="kpi-${i}">
+    <div class="kpi-step"><span>${esc(l.passo)}</span><span>Ver →</span></div>
+    <div class="kpi-name">${esc(l.nome)}</div>
+    <div class="kpi-val"><span class="qv">${showVal(l, l.para)}</span>${l.dp != null ? `<small>± ${fmt(l.dp)}</small>` : ""}</div>
+    <div class="kpi-cmp"><span class="delta ${l.neutro ? "neu" : "up"}">${l.neutro ? "" : tri(d >= 0)}${dTxt}</span><span>${esc(l.ref)}</span></div>
+    <p class="kpi-ctx">${esc(l.ctx)}</p></a>`;
+}).join("");
+$("#kpi-foot").textContent = "Os valores são lidos dos arquivos gerados pelo pipeline. O ± é o desvio-padrão entre folds (classificação) ou entre as consultas (busca).";
+if (MOV) {
+  G.from(".hero .rv", {y: 14, opacity: 0, duration: .8, ease: "power3.out", stagger: .07});
+  G.from(".kpi", {y: 18, opacity: 0, duration: .8, ease: "power3.out", stagger: .07, delay: .35});
+  linhas.forEach((l, i) => {
+    const el = $(`#kpi-${i} .qv`), o = {v: l.de};
+    el.textContent = showVal(l, l.de);
+    G.to(o, {v: l.para, duration: 1.4, ease: "power3.out", delay: .55 + i * .08, onUpdate: () => el.textContent = showVal(l, o.v)});
+  });
+}
+
+// ---------- roteiro
+const passos = [
+  {n: "1", k: "Etapa 1 do enunciado", t: "Limpeza dos textos", href: "#limpeza",
+    p: "Remover tags HTML, scripts, entidades e o lixo de portal; descartar duplicatas e textos vazios.",
+    r: `${D.noticias.length} notícias limpas de ${D.n_brutos}; ${pct(ruido)} do texto era ruído.`},
+  {n: "2", k: "Etapas 2 e 3 do enunciado", t: "Embeddings e busca semântica", href: "#busca",
+    p: `Transformar cada notícia num vetor com o ${D.modelo.split("/").pop()} e buscar pela similaridade de cosseno.`,
+    r: "Busca por significado, testável nesta página, e um mapa das notícias."},
+  B && {n: "+", k: "Extra", t: "Avaliação da busca", href: "#avaliacao",
+    p: `Anotar a relevância de ${nConsultas} consultas e comparar quatro métodos de busca.`,
+    r: `nDCG@5 de ${fmt(geral[SEM]["nDCG@5"])} na semântica, contra ${fmt(geral["TF-IDF"]["nDCG@5"])} do TF-IDF.`},
+  C && {n: "4", k: "Etapa 4 do enunciado", t: "Classificação de temas", href: "#classificacao",
+    p: "Treinar e validar classificadores com validação cruzada aninhada, comparando com baselines.",
+    r: `F1-macro de ${fmt(C.aninhada_tfidf.f1)} ± ${fmt(C.aninhada_tfidf.f1_dp)}, contra ${fmt(baseAcaso.f1_macro)} do acaso.`},
+  C && {n: "✓", k: "Entrega", t: "Previsões das notícias sem tema", href: "#previsoes",
+    p: `Prever o tema das ${C.previsoes.length} notícias sem categoria e indicar quais revisar.`,
+    r: `${prevAcima} de ${C.previsoes.length} previsões acima do limiar de confiança.`},
+].filter(Boolean);
+$("#road").innerHTML = passos.map((s) => `<a class="stp" href="${s.href}"><span class="stp-n">${s.n}</span><span class="stp-k">${esc(s.k)}</span><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p><span class="stp-r">${esc(s.r)}</span></a>`).join("");
+
+// ---------- navegação: progresso e seção ativa
+if (MOV && window.ScrollTrigger) {
+  G.to("#progress", {scaleX: 1, ease: "none", scrollTrigger: {start: 0, end: "max", scrub: .3}});
+  $$(".nav-links a").forEach((a) => {
+    const s = $(a.getAttribute("href"));
+    ScrollTrigger.create({trigger: s, start: "top 45%", end: "bottom 45%", toggleClass: {targets: a, className: "on"}});
+  });
+  $$("section.sec .sec-head, .stp").forEach((el) => G.from(el, {y: 18, opacity: 0, duration: .8, ease: "power3.out", scrollTrigger: {trigger: el, start: "top 88%", once: true}}));
+}
+
+// ---------- etapa 1: limpeza
+$("#limpeza-sub").innerHTML = `As notícias vieram com tags, scripts de rastreamento, acentos codificados de dois jeitos (<code>&amp;ccedil;</code> e <code>&amp;#231;</code>) e lixo de portal: datas, "Fonte:", "Publicidade" e o "Leia também", que colava o título de <b>outra</b> matéria no texto. Escolha uma notícia e rode a limpeza para ver o que sai e o que fica.`;
+$("#tk-limpeza").innerHTML = `<b>${pct(ruido)} dos caracteres eram ruído.</b> Sem a limpeza, os embeddings e o TF-IDF aprenderiam palavras de portal, que se repetem em todas as notícias, em vez do conteúdo de cada uma. Saíram ${D.descartes.length} registros, e as ${D.noticias.length} notícias restantes alimentam todas as etapas seguintes.`;
+const sel = $("#sel-noticia");
+sel.innerHTML = D.noticias.map((n) => `<option value="${n.id}">${n.id} · ${esc(n.titulo)}</option>`).join("");
+const decod = (() => { const t = document.createElement("textarea"); return (s) => { t.innerHTML = s; return t.value; }; })();
+const norm = (s) => s.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+function segmentos(n) {
+  const limpo = norm(n.titulo + " " + n.texto);
+  const partes = n.bruto.split(/(<script[\s\S]*?<\/script>|<\!--[\s\S]*?-->|<[^>]+>|&[#a-zA-Z0-9]+;|\n)/g).filter((p) => p !== "");
+  const segs = partes.map((p) => {
+    if (/^<(script|\!--)/i.test(p)) return {t: "lixo", s: p};
+    if (/^<[^>]+>$/.test(p)) return {t: "tag", s: p, bloco: /^<\/?(p|br|div|h\d|li|ul|ol|section|article|header|footer)\b/i.test(p)};
+    if (/^&[#a-zA-Z0-9]+;$/.test(p)) return {t: "ent", s: p, d: decod(p)};
+    return {t: "txt", s: p, nl: p === "\n"};
+  });
+  // O lixo de portal ocupa linhas inteiras ("Leia também: ...", "Fonte: ..."): cada linha (entre
+  // tags de bloco) cujo texto não aparece no texto limpo sai inteira, com as entidades dela.
+  let linha = [];
+  const fecha = () => {
+    const k = norm(linha.map((g) => g.t === "ent" ? g.d : g.s).join(""));
+    if (k && !limpo.includes(k)) linha.forEach((g) => { const kk = norm(g.t === "ent" ? g.d : g.s); if (!(kk.length > 25 && limpo.includes(kk))) g.t = "boiler"; });
+    linha = [];
+  };
+  segs.forEach((g) => { if (g.t === "lixo" || g.bloco || g.nl) fecha(); else if (g.t !== "tag") linha.push(g); });
+  fecha();
+  return segs;
+}
+let cleanTl = null;
+function mostrarLimpeza(id, animar) {
+  const n = N[id], segs = segmentos(n), raw = $("#raw");
+  raw.innerHTML = segs.map((g) => {
+    const cls = g.t === "tag" || g.t === "lixo" ? "tg" : g.t === "ent" ? "ent" : "";
+    return `<span class="${cls}">${esc(g.s)}</span>`;
+  }).join("");
+  $("#slip").innerHTML = `<div class="ck"><span>ID ${n.id}</span><span class="badge b-cat">${esc(n.categoria || "Sem categoria")}</span></div><h4>${esc(n.titulo)}</h4><p>${esc(n.texto)}</p><div class="cm2">${esc(n.fonte)} · ${dataBR(n.data)}</div>`;
+  const spans = $$("span", raw), cnt = $("#cnt"), o = {v: n.bruto.length};
+  const final = () => {
+    spans.forEach((sp, i) => { const g = segs[i];
+      if (g.t === "tag" || g.t === "lixo" || g.t === "boiler") sp.className = "x";
+      else if (g.t === "ent") { sp.textContent = g.d; sp.className = "fix"; }
+      else sp.className = ""; });
+    cnt.textContent = `${n.bruto.length} → ${n.texto.length}`;
+  };
+  if (cleanTl) cleanTl.kill();
+  if (!animar) { cnt.textContent = n.bruto.length; return; }
+  if (!MOV) { final(); return; }
+  cnt.textContent = n.bruto.length;
+  const marca = (t) => spans.filter((sp, i) => t.includes(segs[i].t));
+  cleanTl = G.timeline({delay: .2})
+    .add(() => marca(["tag", "lixo"]).forEach((s) => s.classList.add("x")))
+    .add(() => marca(["boiler"]).forEach((s) => s.classList.add("x")), "+=.5")
+    .add(() => spans.forEach((sp, i) => { if (segs[i].t === "ent") { sp.textContent = segs[i].d; sp.className = "fix"; } }), "+=.5")
+    .to(o, {v: n.texto.length, duration: 1, ease: "power3.out", onUpdate: () => cnt.textContent = Math.round(o.v)}, "+=.3")
+    .add(final);
+}
+sel.addEventListener("change", () => mostrarLimpeza(+sel.value, true));
+$("#replay").addEventListener("click", () => mostrarLimpeza(+sel.value, true));
+sel.value = 3; mostrarLimpeza(3, false);
+quandoVisivel($("#raw"), () => mostrarLimpeza(+sel.value, true));
+$("#descartes").innerHTML = D.descartes.map((d) => `<tr><td class="muted">${d.id}</td><td>${esc(d.titulo)}</td><td class="muted">${esc(cap1(d.motivo).replace(/\bid (\d)/g, "ID $1"))}</td></tr>`).join("");
+
+// gráfico de tamanho com brush (padrão do Bklit UI: faixa com a visão geral e janela arrastável)
+(function () {
+  const ns = D.noticias, total = ns.length, svg = $("#len-chart"), max = Math.max(...ns.map((n) => n.bruto.length));
+  const reds = ns.map((n) => 1 - n.texto.length / n.bruto.length).sort((a, b) => a - b);
+  $("#len-sub").textContent = `Cada barra é uma notícia: cinza é o tamanho bruto e azul o que sobrou. A mediana de ruído por notícia foi ${pct(reds[Math.floor(reds.length / 2)])}. Clique numa barra para ver a limpeza dela.`;
+  let a = 0, b = Math.min(total - 1, 29);
+  function desenhar(animar) {
+    const W = svg.clientWidth || 1000, H = 240, m = {l: 44, r: 6, t: 10, b: 28}, n = b - a + 1, bw = (W - m.l - m.r) / n;
+    const y = (v) => m.t + (1 - v / max) * (H - m.t - m.b);
+    let s = "";
+    for (let v = 0; v <= max; v += 500) s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12">${v.toLocaleString("pt-BR")}</text>`;
+    const passo = Math.ceil(n / 12);
+    for (let i = a; i <= b; i++) {
+      const nt = ns[i], x = m.l + (i - a) * bw + bw * .14, w = Math.max(2, bw * .72), red = 1 - nt.texto.length / nt.bruto.length, rr = Math.min(4, w / 2);
+      const t = `<b>${esc(nt.titulo)}</b><br>ID ${nt.id} · ${nt.bruto.length} → ${nt.texto.length} caracteres<br>${pct(red)} era ruído`;
+      s += `<g class="lb" data-id="${nt.id}" style="cursor:pointer" data-tip="${esc(t)}"><rect x="${x}" y="${y(nt.bruto.length)}" width="${w}" height="${y(0) - y(nt.bruto.length)}" rx="${rr}" fill="var(--line-2)"/>`;
+      s += `<rect class="lc" x="${x}" y="${y(nt.texto.length)}" width="${w}" height="${y(0) - y(nt.texto.length)}" rx="${rr}" fill="var(--ind)"/>`;
+      s += `<rect x="${m.l + (i - a) * bw}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" fill="transparent"/></g>`;
+      if ((i - a) % passo === 0) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="12">${nt.id}</text>`;
+    }
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+    if (animar && MOV) G.from($$(".lc", svg), {attr: {y: y(0), height: 0}, duration: .9, ease: "power3.out", stagger: .01});
+    $("#brush-info").textContent = `Mostrando as notícias de ID ${ns[a].id} a ${ns[b].id} (${n} de ${total}).`;
+  }
+  // faixa da visão geral
+  const bsvg = $("#brush-svg"), box = $("#brush");
+  function faixa() {
+    const W = box.clientWidth || 1000, H = 64, pad = 4, x = (i) => (i + .5) / total * W, y = (v) => pad + (1 - v / max) * (H - 2 * pad);
+    const area = (k) => `M${x(0)},${H} ` + ns.map((nt, i) => `L${x(i)},${y(nt[k].length)}`).join(" ") + ` L${x(total - 1)},${H} Z`;
+    const linha = (k) => ns.map((nt, i) => `${i ? "L" : "M"}${x(i)},${y(nt[k].length)}`).join(" ");
+    bsvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    bsvg.innerHTML = `<defs><linearGradient id="gfx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#615fff" stop-opacity=".22"/><stop offset="1" stop-color="#615fff" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area("bruto")}" fill="#efefef"/><path d="${area("texto")}" fill="url(#gfx)"/><path d="${linha("texto")}" fill="none" stroke="#615fff" stroke-width="1.5"/>`;
+  }
+  const pos = () => { const W = box.clientWidth, xa = a / total * W, xb = (b + 1) / total * W;
+    $("#br-sel").style.left = xa + "px"; $("#br-sel").style.width = (xb - xa) + "px";
+    $("#dim-l").style.left = "0"; $("#dim-l").style.width = xa + "px"; $("#dim-r").style.left = xb + "px"; $("#dim-r").style.width = (W - xb) + "px";
+    $("#br-a").style.left = xa + "px"; $("#br-b").style.left = xb + "px";
+    $("#br-a").setAttribute("aria-valuetext", `ID ${ns[a].id}`); $("#br-b").setAttribute("aria-valuetext", `ID ${ns[b].id}`); };
+  const idx = (e) => Math.max(0, Math.min(total - 1, Math.floor((e.clientX - box.getBoundingClientRect().left) / box.clientWidth * total)));
+  let drag = null;
+  box.addEventListener("pointerdown", (e) => {
+    const i = idx(e), t = e.target;
+    if (t.id === "br-a") drag = {k: "a"};
+    else if (t.id === "br-b") drag = {k: "b"};
+    else if (t.id === "br-sel") drag = {k: "mv", i0: i, a0: a, b0: b};
+    else { a = b = i; drag = {k: "novo", i0: i}; }
+    box.setPointerCapture(e.pointerId); e.preventDefault(); pos(); desenhar(false);
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (!drag) return; const i = idx(e);
+    if (drag.k === "a") a = Math.min(i, b - 1);
+    else if (drag.k === "b") b = Math.max(i, a + 1);
+    else if (drag.k === "mv") { const d = Math.max(-drag.a0, Math.min(total - 1 - drag.b0, i - drag.i0)); a = drag.a0 + d; b = drag.b0 + d; }
+    else { a = Math.min(i, drag.i0); b = Math.max(i, drag.i0); }
+    pos(); desenhar(false);
+  });
+  const solta = () => { if (drag && b - a < 2) { const c = Math.round((a + b) / 2); a = Math.max(0, Math.min(total - 5, c - 2)); b = a + 4; pos(); desenhar(false); } drag = null; };
+  box.addEventListener("pointerup", solta); box.addEventListener("pointercancel", solta);
+  [["#br-a", "a"], ["#br-b", "b"]].forEach(([s, k]) => $(s).addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : 0; if (!d) return;
+    e.preventDefault(); if (k === "a") a = Math.max(0, Math.min(b - 1, a + d)); else b = Math.min(total - 1, Math.max(a + 1, b + d)); pos(); desenhar(false);
+  }));
+  faixa(); pos(); desenhar(false);
+  addEventListener("resize", () => { faixa(); pos(); desenhar(false); });
+  svg.addEventListener("click", (e) => { const g = e.target.closest(".lb"); if (!g) return; sel.value = g.dataset.id; mostrarLimpeza(+g.dataset.id, true); $("#limpeza").scrollIntoView({behavior: RM ? "auto" : "smooth"}); });
+  quandoVisivel(svg, () => desenhar(true));
+})();
+
+// ---------- etapas 2 e 3: busca
+const CORES = {"TF-IDF": "var(--m-tfidf)", "BM25": "var(--m-bm25)", [SEM]: "var(--m-sem)", "Híbrida (E5 + BM25, RRF)": "var(--m-hib)"};
+const curtoM = (m) => m.replace(" (E5 + BM25, RRF)", "").replace(" (E5)", "");
+const consultas = B ? Object.keys(B.julgamentos) : D.queries_obrigatorias;
+const metodos = B ? B.metodos : ["BM25"];
+let metodo = metodos.find((m) => m.startsWith("Semântica")) || metodos[0];
+$("#busca-sub").innerHTML = temEmb
+  ? `Cada notícia vira um vetor de 768 números com o modelo <code>${esc(D.modelo)}</code>, treinado para recuperação em vários idiomas. A busca devolve as notícias cujo vetor aponta na mesma direção do vetor da consulta (similaridade de cosseno). Escolha uma consulta: os resultados são os reais de cada método, com a relevância que anotei. As marcadas com <span style="color:var(--ind-ink)">★</span> são as do enunciado.`
+  : "Os embeddings não foram gerados nesta execução; a página mostra só a busca por palavras.";
+$("#tk-busca").innerHTML = `<b>Os embeddings aproximam notícias pelo assunto, mesmo sem palavras em comum.</b> No mapa, notícias do mesmo tema tendem a ficar próximas, e as consultas reformuladas encontram as notícias certas. A próxima parte mede isso com ${nConsultas} consultas anotadas, em vez de confiar em exemplos escolhidos.`;
+$("#q-chips").innerHTML = consultas.map((q, i) => `<button type="button" class="chip" data-q="${esc(q)}">${esc(cap1(q))}${i < D.queries_obrigatorias.length ? '<span class="star" aria-label="Consulta do enunciado">★</span>' : ""}</button>`).join("");
+$("#metodo").innerHTML = metodos.map((m) => `<button type="button" data-m="${esc(m)}" aria-pressed="${m === metodo}"><i style="background:${CORES[m]}"></i>${esc(curtoM(m))}</button>`).join("");
+
+// BM25 no navegador para consultas livres
+const STOP = new Set(D.stopwords);
+const tokens = (t) => (t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\d+([.,]\d+)*/g, " ").match(/[a-z][a-z-]+/g) || []).filter((w) => !STOP.has(w));
+const docsTok = D.noticias.map((n) => tokens(n.titulo + ". " + n.texto));
+const avgLen = docsTok.reduce((a, d) => a + d.length, 0) / docsTok.length;
+const dfreq = {}; docsTok.forEach((d) => new Set(d).forEach((w) => dfreq[w] = (dfreq[w] || 0) + 1));
+function bm25(q, k = 5) {
+  const qt = [...new Set(tokens(q))];
+  const sc = docsTok.map((d) => qt.reduce((s, w) => {
+    if (!dfreq[w]) return s;
+    const tf = d.filter((x) => x === w).length, idf = Math.log(1 + (docsTok.length - dfreq[w] + .5) / (dfreq[w] + .5));
+    return s + idf * tf * 2.5 / (tf + 1.5 * (.25 + .75 * d.length / avgLen));
+  }, 0));
+  return sc.map((s, i) => ({id: D.noticias[i].id, score: s})).filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, k);
+}
+const relBadge = (r) => r == null ? "" : `<span class="badge r${r}">${r === 2 ? "Muito relevante" : r === 1 ? "Parcialmente relevante" : "Não relevante"}</span>`;
+const rotScore = (m) => m === "BM25" ? "BM25" : m.startsWith("Híbrida") ? "RRF" : "Cos";
+function cardRes(r, i, rel, m) {
+  const n = N[r.id], viz = D.vizinhos[r.id];
+  return `<article class="res"><div class="rk">${i + 1}</div><div class="tt">${esc(n.titulo)}</div><div class="sc" title="${m === "BM25" ? "Pontuação BM25" : m.startsWith("Híbrida") ? "Pontuação da fusão RRF" : "Similaridade de cosseno"}">${rotScore(m)} ${fmt(r.score, 3)}</div>
+    <div class="meta2"><span class="badge b-cat">${esc(n.categoria || "Sem categoria")}</span>${relBadge(rel)}<span>ID ${n.id} · ${esc(n.fonte)}</span></div>
+    <details><summary>Ler a notícia${viz ? " e as mais parecidas" : ""}</summary><p>${esc(n.texto)}</p>${viz ? `<div class="neigh"><b>Mais parecidas (cosseno dos embeddings)</b><ol style="margin:6px 0 0;padding-left:18px">${viz.map((x) => `<li><a href="#" data-goto="${x.id}">${esc(N[x.id].titulo)}</a> · ${fmt(x.score, 3)}</li>`).join("")}</ol></div>` : ""}</details></article>`;
+}
+function animarResultados() { if (MOV) G.from($$("#results .res"), {y: 10, opacity: 0, duration: .5, ease: "power3.out", stagger: .05, clearProps: "all"}); }
+function buscar() {
+  const q = $("#q").value.trim(), st = $("#status"), out = $("#results");
+  $$("#q-chips .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.q === q));
+  if (!q) { out.innerHTML = ""; st.textContent = "Escolha uma consulta acima ou digite a sua."; marcarMapa([]); return; }
+  const anotada = B && B.rankings[metodo] && B.rankings[metodo][q];
+  $("#metodo").style.opacity = anotada ? 1 : .45;
+  let res;
+  if (anotada) {
+    const rel = B.julgamentos[q], ln = B.por_consulta.find((r) => r["método"] === metodo && r.consulta === q);
+    st.innerHTML = `Resultado real de <b>${esc(metodo)}</b>. Nesta consulta, P@3 = <b>${fmt(ln["P@3"])}</b> e nDCG@5 = <b>${fmt(ln["nDCG@5"])}</b>, com ${Object.keys(rel).length} notícias relevantes anotadas.`;
+    res = anotada.slice(0, 5);
+    out.innerHTML = res.map((r, i) => cardRes(r, i, rel[r.id] ?? 0, metodo)).join("");
+  } else {
+    st.innerHTML = `Consulta livre: a página é estática e não roda o modelo de linguagem, então usa o <b>BM25</b> (busca por palavras), calculado no seu navegador. Para a busca semântica de qualquer texto, rode <code>python -m src.etapa3_busca "sua consulta"</code>.`;
+    res = bm25(q);
+    out.innerHTML = res.length ? res.map((x, i) => cardRes(x, i, null, "BM25")).join("") : `<p class="muted">Nenhuma notícia contém essas palavras.</p>`;
+  }
+  marcarMapa(res.map((r) => r.id));
+  animarResultados();
+}
+let tDig;
+$("#q").addEventListener("input", () => { clearTimeout(tDig); tDig = setTimeout(buscar, 160); });
+$("#q-chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { $("#q").value = b.dataset.q; buscar(); } });
+$("#metodo").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; metodo = b.dataset.m;
+  $$("#metodo button").forEach((x) => x.setAttribute("aria-pressed", x === b)); buscar(); });
+$("#results").addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (!a) return; e.preventDefault(); escolherNoMapa(+a.dataset.goto, true); });
+
+// mapa semântico
+const CATS = C ? C.classes : [...new Set(D.noticias.map((n) => n.categoria).filter(Boolean))];
+let catFoco = null, ptSel = null, idsBusca = [];
+const PTS = {};
+function desenharMapa() {
+  if (!D.mapa) return;
+  const svg = $("#map"); let s = "";
+  if (ptSel != null && D.vizinhos[ptSel]) D.vizinhos[ptSel].forEach((v) => s += `<line class="lk" x1="${PTS[ptSel].x}" y1="${PTS[ptSel].y}" x2="${PTS[v.id].x}" y2="${PTS[v.id].y}"/>`);
+  D.mapa.pontos.forEach((p) => {
+    const n = N[p.id], c = n.categoria ?? "__none", foco = catFoco && c === catFoco, apaga = catFoco && !foco;
+    const rank = idsBusca.indexOf(p.id), hit = rank >= 0, sel = p.id === ptSel || (ptSel != null && (D.vizinhos[ptSel] || []).some((v) => v.id === p.id));
+    const fill = hit || foco ? "var(--ind)" : n.categoria ? "#b8b8b8" : "#fff";
+    s += `<circle class="dot" data-id="${p.id}" cx="${PTS[p.id].x}" cy="${PTS[p.id].y}" r="${hit || sel ? 7 : 5.5}" fill="${fill}" stroke="${hit ? "#fff" : sel ? "var(--fg)" : n.categoria ? "#fff" : "#8a8a8a"}" stroke-width="${hit ? 2 : 1.5}" opacity="${apaga ? .25 : 1}" data-tip="${esc(`<b>${esc(n.titulo)}</b><br>${esc(n.categoria || "Sem categoria")} · ID ${n.id}`)}"/>`;
+    if (hit) s += `<text x="${PTS[p.id].x + 10}" y="${PTS[p.id].y - 8}" font-size="13" font-weight="600" style="fill:var(--ind-ink)" pointer-events="none">${rank + 1}</text>`;
+  });
+  svg.innerHTML = s;
+}
+function marcarMapa(ids) { idsBusca = ids; desenharMapa(); }
+function escolherNoMapa(id, rolar) {
+  ptSel = ptSel === id && !rolar ? null : id; desenharMapa();
+  const n = N[id];
+  $("#map-pick").innerHTML = ptSel == null ? "Clique num ponto para ver as notícias vizinhas." : `<b>${esc(n.titulo)}</b> <span class="muted">· ${esc(n.categoria || "Sem categoria")}</span><br>Vizinhas: ${(D.vizinhos[id] || []).map((v) => `${esc(N[v.id].titulo.split(" ").slice(0, 5).join(" "))}… (${fmt(v.score, 3)})`).join("; ")}`;
+  if (rolar) $("#map-panel").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "nearest"});
+}
+(function () {
+  if (!D.mapa) { $("#map-panel").classList.add("hidden"); return; }
+  const P = D.mapa.pontos, xs = P.map((p) => p.x), ys = P.map((p) => p.y), pad = 22;
+  const sx = (v) => pad + (v - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs)) * (400 - 2 * pad);
+  const sy = (v) => 400 - pad - (v - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys)) * (400 - 2 * pad);
+  P.forEach((p) => PTS[p.id] = {x: sx(p.x), y: sy(p.y)});
+  $("#map-var").textContent = `PCA · 2 eixos guardam ${pct(D.mapa.variancia)} da variação`;
+  $("#cats").innerHTML = [...CATS, null].map((c) => `<button type="button" class="chip" data-c="${esc(c ?? "")}" aria-pressed="false">${esc(c ?? "Sem categoria")}</button>`).join("");
+  $("#cats").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return;
+    const c = b.dataset.c === "" ? "__none" : b.dataset.c; catFoco = catFoco === c ? null : c;
+    $$("#cats .chip").forEach((x) => x.setAttribute("aria-pressed", (x.dataset.c === "" ? "__none" : x.dataset.c) === catFoco)); desenharMapa(); });
+  $("#map").addEventListener("click", (e) => { const d = e.target.closest(".dot"); if (d) escolherNoMapa(+d.dataset.id, false); });
+  $("#map-pick").innerHTML = "Cada ponto é uma notícia; pontos próximos têm vetores parecidos. Os números são os resultados da busca ao lado. Clique num tema para destacá-lo, ou num ponto para ligá-lo às 4 notícias mais próximas no espaço original de 768 dimensões.";
+  desenharMapa();
+  quandoVisivel($("#map"), () => { if (MOV) G.from($$("#map .dot"), {attr: {r: 0}, duration: .6, ease: "power3.out", stagger: {each: .008, from: "random"}}); });
+})();
+$("#q").value = consultas[0]; buscar();
+
+// ---------- avaliação da busca
+if (!B) $("#avaliacao").classList.add("hidden");
+else {
+  const novas = consultas.length - B.n_ja_vistas, g = B.geral, melhor = B.metodos.reduce((a, m) => g[m]["nDCG@5"] > g[a]["nDCG@5"] ? m : a);
+  const nd = (m, q) => B.por_consulta.find((r) => r["método"] === m && r.consulta === q)["nDCG@5"];
+  const HIB = "Híbrida (E5 + BM25, RRF)";
+  const queda = consultas.map((q) => ({q, d: nd(SEM, q) - nd(HIB, q)})).sort((a, b) => b.d - a.d)[0];
+  const ganhos = consultas.filter((q) => nd(SEM, q) > nd("TF-IDF", q)).length, perdas = consultas.filter((q) => nd(SEM, q) < nd("TF-IDF", q)).length;
+  $("#aval-sub").innerHTML = `Para não julgar a busca "no olho", anotei quais notícias são relevantes para ${consultas.length} consultas e medi quatro métodos com três métricas de recuperação. As ${novas} consultas marcadas como novas foram escritas depois do desenvolvimento, várias sem palavras em comum com as notícias, para testar a busca em situações que ela não viu.`;
+  $("#tk-aval").innerHTML = `<b>A ${esc(curtoM(melhor).toLowerCase())} vence nas três métricas</b>, com nDCG@5 de ${fmt(g[melhor]["nDCG@5"])} contra ${fmt(g["TF-IDF"]["nDCG@5"])} do TF-IDF, e é melhor em ${ganhos} das ${consultas.length} consultas (pior em ${perdas}). A híbrida, que junta semântica e BM25 por Reciprocal Rank Fusion, fica no meio: em "${esc(queda.q)}" o BM25 puxou resultados errados e o nDCG@5 caiu de ${fmt(nd(SEM, queda.q))} para ${fmt(nd(HIB, queda.q))}.`;
+  $("#aval-legend").innerHTML = B.metodos.map((m) => `<span><i style="background:${CORES[m]}"></i>${esc(m)}</span>`).join("");
+  let conj = "geral";
+  const svg = $("#aval-chart");
+  function desenharAval(animar) {
+    const dados = B[conj], W = svg.clientWidth || 1000, H = 320, m = {l: 40, r: 6, t: 24, b: 36};
+    const grupos = B.metricas, nm = B.metodos.length, gw = (W - m.l - m.r) / grupos.length, bw = Math.max(8, Math.min(48, (gw - 40) / nm - 4));
+    const y = (v) => m.t + (1 - v) * (H - m.t - m.b);
+    let s = "";
+    for (let v = 0; v <= 1.0001; v += .25) s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 10}" y="${y(v) + 4}" text-anchor="end" font-size="12">${fmt(v)}</text>`;
+    grupos.forEach((gr, gi) => {
+      const x0 = m.l + gi * gw + (gw - nm * (bw + 4)) / 2;
+      B.metodos.forEach((mt, mi) => {
+        const v = dados[mt][gr], x = x0 + mi * (bw + 4), t = `<b>${esc(mt)}</b><br>${gr}: ${fmt(v, 3)}`, rr = Math.min(4, bw / 2);
+        s += `<g data-tip="${esc(t)}"><path class="ab" d="M${x},${y(0)} V${y(v) + rr} q0,-${rr} ${rr},-${rr} h${bw - 2 * rr} q${rr},0 ${rr},${rr} V${y(0)} Z" fill="${CORES[mt]}"/>`;
+        s += `<rect x="${x - 2}" y="${m.t}" width="${bw + 4}" height="${y(0) - m.t}" fill="transparent"/></g>`;
+        if (mt === SEM) s += `<text x="${x + bw / 2}" y="${y(v) - 7}" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--fg)">${fmt(v)}</text>`;
+      });
+      s += `<text x="${m.l + gi * gw + gw / 2}" y="${H - 10}" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--fg)">${gr}</text>`;
+    });
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+    if (animar && MOV) G.from($$(".ab", svg), {scaleY: 0, transformOrigin: "50% 100%", duration: .8, ease: "power3.out", stagger: .03});
+  }
+  desenharAval(false);
+  quandoVisivel(svg, () => desenharAval(true));
+  $("#aval-conj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; conj = b.dataset.v;
+    $$("#aval-conj button").forEach((x) => x.setAttribute("aria-pressed", x === b)); desenharAval(true); });
+  addEventListener("resize", () => desenharAval(false));
+
+  // tabela de calor
+  const seq = (v) => `var(--seq-${Math.min(4, Math.floor(v * 5))})`;
+  $("#heat-sub").textContent = `Quanto mais escura a célula, melhor a ordem dos resultados; o maior valor de cada linha está em negrito. A semântica supera o TF-IDF em ${ganhos} de ${consultas.length} consultas e perde quando a consulta repete as palavras das notícias, terreno em que a busca por palavras é forte.`;
+  $("#heat").innerHTML = `<thead><tr><th>Consulta</th>${B.metodos.map((m) => `<th style="text-align:center"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${CORES[m]};margin-right:6px"></i>${esc(curtoM(m))}</th>`).join("")}</tr></thead><tbody>${
+    consultas.map((q, i) => { const best = Math.max(...B.metodos.map((m) => nd(m, q)));
+      return `<tr><td>${esc(cap1(q))}${i >= B.n_ja_vistas ? '<span class="nova">Nova</span>' : ""}</td>${B.metodos.map((m) => { const v = nd(m, q);
+      return `<td class="v${v === best ? " top" : ""}" style="background:${seq(v)}">${fmt(v)}</td>`; }).join("")}</tr>`; }).join("")}</tbody>`;
+}
+
+// ---------- classificação
+if (!C) { $("#classificacao").classList.add("hidden"); $("#previsoes").classList.add("hidden"); }
+else {
+  const nF = C.aninhada_tfidf.folds_f1.length;
+  const nRot = C.matriz.flat().reduce((a, l) => a + l.length, 0);
+  $("#class-sub").innerHTML = `${nRot} notícias têm tema (${nRot / C.classes.length} por categoria) e ${C.previsoes.length} não têm. Com tão poucos exemplos, um corte único entre treino e teste dependeria da sorte; por isso cada modelo passa por 100 rodadas de validação cruzada estratificada, com o TF-IDF ajustado dentro de cada fold para não vazar o teste. O número oficial vem da <b>CV aninhada</b>, que refaz a escolha de hiperparâmetros dentro de cada fold. Modelo final: <b>${esc(nomeModelo(C.modelo_final))}</b>.`;
+  const pior = Object.entries(C.por_classe).sort((a, b) => a[1].recall - b[1].recall)[0];
+  $("#tk-class").innerHTML = `<b>Com só ${nRot / C.classes.length} exemplos por tema, o classificador fica muito acima do acaso</b> (F1-macro de ${fmt(C.aninhada_tfidf.f1)} contra ${fmt(baseAcaso.f1_macro)})${emb ? `, e os embeddings melhoram o resultado para ${fmt(emb.f1)}, ganhando em ${foldsMelhor} de ${nF} folds` : ""}. O tema mais difícil é ${esc(pior[0])} (recall de ${pct(pior[1].recall)}), amplo demais para ser aprendido com tão poucos exemplos.`;
+
+  // comparação de modelos
+  const rows = [...C.comparacao].sort((a, b) => b.f1_macro - a.f1_macro);
+  const svg = $("#comp-chart");
+  const ehFinal = (r) => r["representação"] === "TF-IDF palavras + caracteres" && r.modelo === "Regressão Logística";
+  function desenharComp(animar) {
+    const W = svg.clientWidth || 640, comp = W < 560;
+    const rowH = comp ? 44 : 26, m = comp ? {l: 2, r: 42, t: 4, b: 24} : {l: 270, r: 46, t: 4, b: 24}, H = m.t + m.b + rows.length * rowH;
+    const yb = comp ? 22 : 6, hb = comp ? 12 : rowH - 12, ly = comp ? 15 : 17;
+    svg.setAttribute("height", H);
+    const x = (v) => m.l + v * (W - m.l - m.r);
+    let s = "";
+    for (let v = 0; v <= 1.0001; v += .2) s += `<line class="gl" x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}"/><text x="${x(v)}" y="${H - 6}" text-anchor="middle" font-size="12">${fmt(v, 1)}</text>`;
+    rows.forEach((r, i) => {
+      const yy = m.t + i * rowH, isEmb = r["representação"].startsWith("Embeddings"), isBase = r["representação"] === "-", fin = ehFinal(r);
+      const cor = isEmb ? "var(--ind)" : isBase ? "var(--soft-2)" : "#b8b8b8";
+      const nome = isBase ? r.modelo : cap1(`${r["representação"].replace("TF-IDF ", "").replace(/\(intfloat\/.*\)/, "E5")} · ${r.modelo.replace(" (Complement)", "")}`);
+      const t = `<b>${esc(nome)}</b><br>F1-macro ${fmt(r.f1_macro, 3)} ± ${fmt(r.f1_macro_dp, 3)}<br>Acurácia ${fmt(r.acuracia, 3)}`;
+      s += `<g data-tip="${esc(t)}"><rect x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent"/>`;
+      const forte = isEmb || fin ? 'font-weight="600" style="fill:var(--fg)"' : "";
+      s += comp ? `<text x="${m.l}" y="${yy + ly}" font-size="12.5" ${forte}>${esc(nome)}</text>`
+                : `<text x="${m.l - 12}" y="${yy + ly}" text-anchor="end" font-size="13" ${forte}>${esc(nome)}</text>`;
+      s += `<rect class="cb" x="${m.l}" y="${yy + yb}" width="${Math.max(2, x(r.f1_macro) - m.l)}" height="${hb}" rx="4" fill="${cor}"${fin ? ' stroke="var(--fg)" stroke-width="1.5"' : ""}/>`;
+      s += `<line x1="${x(Math.max(0, r.f1_macro - r.f1_macro_dp))}" x2="${x(Math.min(1, r.f1_macro + r.f1_macro_dp))}" y1="${yy + yb + hb / 2}" y2="${yy + yb + hb / 2}" stroke="var(--fg-3)" stroke-width="1.5"/>`;
+      s += `<text x="${x(Math.min(1, r.f1_macro + r.f1_macro_dp)) + 6}" y="${yy + yb + hb / 2 + 4}" font-size="12.5" style="fill:var(--fg)">${fmt(r.f1_macro)}</text></g>`;
+    });
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+    if (animar && MOV) G.from($$(".cb", svg), {attr: {width: 0}, duration: .9, ease: "power3.out", stagger: .03});
+  }
+  desenharComp(false); quandoVisivel(svg, () => desenharComp(true)); addEventListener("resize", () => desenharComp(false));
+  const tf = rows.filter((r) => r["representação"].startsWith("TF-IDF")), fr = rows.find(ehFinal);
+  $("#comp-note").textContent = `Hiperparâmetros padrão e sem CV aninhada: estes números servem para comparar os modelos entre si e são otimistas; o número oficial é ${fmt(C.aninhada_tfidf.f1)}. As variantes TF-IDF vão de ${fmt(Math.min(...tf.map((r) => r.f1_macro)))} a ${fmt(Math.max(...tf.map((r) => r.f1_macro)))}, com desvio de cerca de ${fmt(tf[0].f1_macro_dp)}: nenhuma é melhor com significância. O modelo final${fr ? ` (${fmt(fr.f1_macro)} aqui)` : ""} saiu da busca de hiperparâmetros, que também ajusta a regularização (${fmt(C.melhor_score_grade)} na grade).`;
+
+  // fold a fold
+  const fsvg = $("#fold-chart");
+  function desenharFold(animar) {
+    if (!emb) { $("#fold-col").classList.add("hidden"); return; }
+    const W = fsvg.clientWidth || 480, H = 400, m = {l: 50, r: 50, t: 30, b: 24}, a = C.aninhada_tfidf.folds_f1, b = emb.folds_f1;
+    const lo = Math.floor(Math.min(...a, ...b) * 10) / 10, y = (v) => m.t + (1 - (v - lo) / (1 - lo)) * (H - m.t - m.b);
+    const x1 = m.l + 40, x2 = W - m.r - 40;
+    let s = "";
+    for (let v = lo; v <= 1.0001; v += .1) s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12">${fmt(v, 1)}</text>`;
+    s += `<text x="${x1}" y="16" text-anchor="middle" font-size="13.5" font-weight="500" style="fill:var(--fg)">TF-IDF</text><text x="${x2}" y="16" text-anchor="middle" font-size="13.5" font-weight="500" style="fill:var(--ind-ink)">Embeddings</text>`;
+    a.forEach((va, i) => {
+      const vb = b[i], d = vb - va, cor = Math.abs(d) < 1e-9 ? "var(--line-2)" : d > 0 ? "var(--pos)" : "var(--neg)";
+      s += `<g data-tip="${esc(`<b>Fold ${i + 1}</b><br>TF-IDF ${fmt(va, 3)} → embeddings ${fmt(vb, 3)}`)}"><line class="fl" x1="${x1}" y1="${y(va)}" x2="${x2}" y2="${y(vb)}" stroke="${cor}" stroke-width="1.8" opacity=".8"/>`;
+      s += `<line x1="${x1}" y1="${y(va)}" x2="${x2}" y2="${y(vb)}" stroke="transparent" stroke-width="10"/>`;
+      s += `<circle cx="${x1}" cy="${y(va)}" r="4.5" fill="#b8b8b8" stroke="#fff" stroke-width="2"/><circle cx="${x2}" cy="${y(vb)}" r="4.5" fill="var(--ind)" stroke="#fff" stroke-width="2"/></g>`;
+    });
+    const ma = C.aninhada_tfidf.f1, mb = emb.f1;
+    s += `<line x1="${x1 - 26}" x2="${x1 - 8}" y1="${y(ma)}" y2="${y(ma)}" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/><text x="${x1 - 30}" y="${y(ma) + 4}" text-anchor="end" font-size="12.5" font-weight="600" style="fill:var(--fg)">${fmt(ma)}</text>`;
+    s += `<line x1="${x2 + 8}" x2="${x2 + 26}" y1="${y(mb)}" y2="${y(mb)}" stroke="var(--ind)" stroke-width="2.5" stroke-linecap="round"/><text x="${x2 + 30}" y="${y(mb) + 4}" font-size="12.5" font-weight="600" style="fill:var(--ind-ink)">${fmt(mb)}</text>`;
+    fsvg.setAttribute("viewBox", `0 0 ${W} ${H}`); fsvg.innerHTML = s;
+    if (animar && MOV) $$(".fl", fsvg).forEach((l, i) => { const len = Math.hypot(x2 - x1, l.y2.baseVal.value - l.y1.baseVal.value);
+      G.fromTo(l, {attr: {"stroke-dasharray": len, "stroke-dashoffset": len}}, {attr: {"stroke-dashoffset": 0}, duration: .9, ease: "power3.out", delay: i * .03}); });
+  }
+  desenharFold(false); quandoVisivel(fsvg, () => desenharFold(true)); addEventListener("resize", () => desenharFold(false));
+  if (emb) {
+    const a = C.aninhada_tfidf.folds_f1, b = emb.folds_f1, dn = b.filter((v, i) => v < a[i] - 1e-9).length;
+    $("#fold-note").textContent = `Cada linha é um dos ${nF} folds externos, com exatamente as mesmas notícias de teste para os dois modelos. Os embeddings sobem em ${foldsMelhor}, empatam em ${nF - foldsMelhor - dn} e caem em ${dn}: média de ${fmt(emb.f1)} contra ${fmt(C.aninhada_tfidf.f1)}. A comparação pareada é bem mais firme que comparar duas médias com desvio de cerca de 0,10.`;
+  }
+
+  $("#stats").innerHTML = [
+    [`${fmt(C.aninhada_tfidf.f1)}<small> ± ${fmt(C.aninhada_tfidf.f1_dp)}</small>`, `F1-macro oficial (TF-IDF, CV aninhada). A grade de hiperparâmetros chegava a ${fmt(C.melhor_score_grade)}: a diferença é o viés de seleção que a CV aninhada corrige.`],
+    [pct(C.loo.acuracia), `Acurácia leave-one-out do modelo final (F1-macro de ${fmt(C.loo.f1)}): cada notícia prevista por um modelo que não a viu.`],
+    [fmt(baseAcaso.f1_macro), "F1-macro do sorteio estratificado, a régua do acaso. Prever sempre a classe mais frequente dá " + fmt(C.comparacao.find((r) => r.modelo.includes("frequente")).f1_macro) + "."],
+  ].map(([v, l]) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // matriz de confusão
+  const MINI = {"Atividade Econômica": "Ativ.", "Contas Públicas": "Contas", "Inflação": "Infl.", "Mercado de Trabalho": "Trab.", "Política Monetária": "Pol. M.", "Setor Externo e Câmbio": "Ext."};
+  const estreito = matchMedia("(max-width: 640px)").matches;
+  const cls = C.classes, curto = (c) => estreito ? (MINI[c] || c.split(" ")[0].slice(0, 6)) : c.replace("Setor Externo e Câmbio", "Setor Externo").replace("Atividade Econômica", "Atividade").replace("Mercado de Trabalho", "Trabalho").replace("Política Monetária", "Pol. Monetária");
+  const maxv = Math.max(...C.matriz.flat().map((l) => l.length));
+  const seqc = (v) => v === 0 ? "var(--seq-0)" : `var(--seq-${Math.max(1, Math.ceil(v / maxv * 4))})`;
+  let cm = `<div></div>` + cls.map((c) => `<div class="hd col">${esc(curto(c))}</div>`).join("");
+  C.matriz.forEach((row, i) => {
+    cm += `<div class="hd">${esc(curto(cls[i]))}</div>`;
+    row.forEach((ids, j) => { const v = ids.length;
+      cm += `<div class="cell" role="button" tabindex="0" data-i="${i}" data-j="${j}" style="background:${seqc(v)}${i === j ? ";outline:1px dashed var(--fg-3);outline-offset:-5px" : ""}" data-tip="Real: ${esc(cls[i])}<br>Previsto: ${esc(cls[j])}<br>${v} notícia(s)">${v || ""}</div>`; });
+  });
+  const cmEl = $("#cm"); cmEl.style.gridTemplateColumns = `${estreito ? 52 : 104}px repeat(${cls.length}, minmax(0, 1fr))`; cmEl.innerHTML = cm;
+  const abrir = (c) => {
+    $$(".cell", cmEl).forEach((x) => x.classList.toggle("sel", x === c));
+    const i = +c.dataset.i, j = +c.dataset.j, ids = C.matriz[i][j];
+    $("#cm-titulo").textContent = i === j ? `${cls[i]}: ${ids.length} acerto(s)` : `Real: ${cls[i]} → previsto: ${cls[j]} · ${ids.length} erro(s)`;
+    $("#cm-lista").innerHTML = ids.length ? `<ul>${ids.map((id) => `<li>${esc(N[id].titulo)} <span class="muted">· ID ${id}</span></li>`).join("")}</ul>` : "Nenhuma notícia.";
+  };
+  cmEl.addEventListener("click", (e) => { const c = e.target.closest(".cell"); if (c) abrir(c); });
+  cmEl.addEventListener("keydown", (e) => { const c = e.target.closest(".cell"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrir(c); } });
+  const piorCel = C.matriz.flatMap((r, i) => r.map((ids, j) => ({i, j, n: ids.length}))).filter((x) => x.i !== x.j).sort((a, b) => b.n - a.n)[0];
+  if (piorCel) abrir($(`.cell[data-i="${piorCel.i}"][data-j="${piorCel.j}"]`, cmEl));
+  quandoVisivel(cmEl, () => { if (MOV) G.from($$(".cell", cmEl), {opacity: 0, scale: .9, duration: .5, ease: "power3.out", stagger: {each: .012, grid: [cls.length, cls.length], from: "start"}}); });
+
+  $("#termos").innerHTML = cls.map((c) => `<div class="card term"><div class="th"><span>${esc(c)}</span><span class="rc">Recall ${pct(C.por_classe[c].recall)}</span></div>${C.termos[c].map((t) => `<span class="w">${esc(t)}</span>`).join("")}</div>`).join("");
+
+  // ---------- previsões
+  const temSeg = C.previsoes.length && "previsao_embeddings" in C.previsoes[0];
+  const concordam = temSeg ? C.previsoes.filter((p) => p.modelos_concordam).length : null;
+  const abaixo = C.previsoes.filter((p) => p.confianca < .25);
+  const ic = wilson(acertAcima, acima.length).map((v) => pct(v)).join(" a ");
+  $("#prev-sub").innerHTML = `O modelo final classificou as ${C.previsoes.length} notícias que vieram sem tema, e o resultado está em <code>previsoes.csv</code>. A confiança é a probabilidade da classe prevista (o acaso seria ${fmt(1 / cls.length)}). Ela não é calibrada, mas ordena bem os acertos, o que permite separar as previsões seguras das que pedem revisão.`;
+  $("#tk-prev").innerHTML = `<b>Fora da amostra, previsões com confiança ≥ 0,25 acertaram ${pct(accAcima)} das vezes</b> (${acertAcima} de ${acima.length}; intervalo de 95% de ${ic}), contra ${pct(C.loo.acuracia)} considerando todas as ${oof.length}. ${C.previsoes.length - abaixo.length} das ${C.previsoes.length} previsões novas passam desse limiar; as ${abaixo.length} abaixo dele ficam marcadas para revisão humana.${temSeg ? ` O classificador de embeddings, como segunda opinião, concorda em ${concordam} de ${C.previsoes.length}.` : ""}`;
+
+  // gráfico de confiança
+  const csvg = $("#conf-chart");
+  function desenharConf(animar) {
+    const W = Math.max(700, csvg.clientWidth || 1000), H = 250, m = {l: 140, r: 20, t: 20, b: 32};
+    const todos = [...oof.map((o) => o.confianca), ...C.previsoes.map((p) => p.confianca)];
+    const lo = Math.floor(Math.min(...todos) * 20) / 20, hi = Math.ceil(Math.max(...todos) * 20) / 20;
+    const x = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+    const lanes = [["Acertos (LOO)", oof.filter((o) => o.acerto)], ["Erros (LOO)", oof.filter((o) => !o.acerto)], ["Previsões novas", C.previsoes]];
+    const lh = (H - m.t - m.b) / 3;
+    let s = "";
+    for (let v = lo; v <= hi + 1e-9; v += .05) s += `<line class="gl" x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}"/><text x="${x(v)}" y="${H - 10}" text-anchor="middle" font-size="12">${fmt(v)}</text>`;
+    s += `<rect x="${x(.25)}" y="${m.t}" width="${x(hi) - x(.25)}" height="${H - m.t - m.b}" rx="8" fill="var(--ind-50)"/>`;
+    s += `<line x1="${x(.25)}" x2="${x(.25)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="var(--ind)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${x(.25) + 8}" y="${m.t + 6}" font-size="12.5" font-weight="500" style="fill:var(--ind-ink)">Limiar 0,25</text>`;
+    lanes.forEach(([nome, arr], li) => {
+      const cy = m.t + lh * li + lh / 2;
+      s += `<text x="${m.l - 16}" y="${cy + 4}" text-anchor="end" font-size="13" font-weight="500" style="fill:var(--fg)">${nome}</text>`;
+      const ordem = li === 2 ? [...arr].sort((a, b) => a.confianca - b.confianca) : arr;
+      ordem.forEach((o, k) => {
+        const n = N[o.id], jit = li === 2 ? 0 : ((o.id * 37) % 11 - 5) * (lh / 16), cx = x(o.confianca), yy = cy + jit;
+        const t = `<b>${esc(n.titulo)}</b><br>${li === 2 ? `Previsto: ${esc(o.categoria_prevista)}` : `Real: ${esc(n.categoria)}`} · Confiança ${fmt(o.confianca)}`;
+        if (li === 0) s += `<circle class="cd" cx="${cx}" cy="${yy}" r="5.5" fill="var(--ind)" stroke="#fff" stroke-width="1.5" data-tip="${esc(t)}"/>`;
+        else if (li === 1) s += `<g class="cd" data-tip="${esc(t)}"><circle cx="${cx}" cy="${yy}" r="9" fill="transparent"/><path d="M${cx - 4.5} ${yy - 4.5}l9 9M${cx + 4.5} ${yy - 4.5}l-9 9" stroke="var(--neg)" stroke-width="2" stroke-linecap="round"/></g>`;
+        else s += `<g class="cd" data-tip="${esc(t)}"><rect x="${cx - 5}" y="${yy - 5}" width="10" height="10" rx="2" transform="rotate(45 ${cx} ${yy})" fill="#fff" stroke="var(--fg)" stroke-width="1.5"/><text x="${cx}" y="${k % 2 ? yy + 20 : yy - 11}" text-anchor="middle" font-size="11.5">${o.id}</text></g>`;
+      });
+    });
+    csvg.setAttribute("viewBox", `0 0 ${W} ${H}`); csvg.innerHTML = s;
+    if (animar && MOV) G.from($$(".cd", csvg), {opacity: 0, y: -8, duration: .5, ease: "power3.out", stagger: .01});
+  }
+  desenharConf(false); quandoVisivel(csvg, () => desenharConf(true)); addEventListener("resize", () => desenharConf(false));
+  const abaixoOof = oof.filter((x) => x.confianca < .25);
+  $("#conf-note").textContent = `Acima do limiar, ${acertAcima} das ${acima.length} previsões leave-one-out acertaram; abaixo dele, ${abaixoOof.filter((x) => x.acerto).length} de ${abaixoOof.length}. Os losangos são as ${C.previsoes.length} previsões novas, com o ID: as que ficam à esquerda da linha são as que recomendo revisar.`;
+
+  const maxC = Math.max(...C.previsoes.map((p) => p.confianca), .5);
+  $("#prev-table").innerHTML = `<thead><tr><th>ID</th><th>Notícia</th><th>Tema previsto (TF-IDF)</th><th>Confiança</th>${temSeg ? "<th>Embeddings</th>" : ""}</tr></thead><tbody>${
+    [...C.previsoes].sort((a, b) => b.confianca - a.confianca).map((p) => `<tr><td class="muted">${p.id}</td><td>${esc(p.titulo)}</td>
+      <td>${esc(p.categoria_prevista)}${p.confianca < .25 ? `<br><span class="flag">${tri(false)} Revisar</span>` : ""}</td>
+      <td><div class="conf"><div class="cbar"><span style="width:${p.confianca / maxC * 100}%"></span><em style="left:${.25 / maxC * 100}%" title="Limiar 0,25"></em></div><span class="cv">${fmt(p.confianca)}</span></div></td>
+      ${temSeg ? `<td>${p.modelos_concordam ? '<span class="agree">Concorda</span>' : `<span class="disagree">${esc(p.previsao_embeddings)}</span>`}</td>` : ""}</tr>`).join("")}</tbody>`;
+}
+
+// ---------- fechamento
+$("#close-sub").innerHTML = `Os números deste painel são lidos dos arquivos que o pipeline grava em <code>resultados/</code>; nada foi digitado à mão. Os resultados são determinísticos (sementes fixas), e os testes rodam no GitHub Actions a cada push. A metodologia completa e a avaliação crítica, inclusive o que não funcionou, estão no README.`;
+$("#cmd-url").textContent = repo + ".git";
+$("#copy").addEventListener("click", async (e) => {
+  const txt = `git clone ${repo}.git\npip install -r requirements.txt\npython main.py`;
+  try { await navigator.clipboard.writeText(txt); e.target.textContent = "Copiado"; } catch { e.target.textContent = "Selecione"; }
+  setTimeout(() => e.target.textContent = "Copiar", 1600);
+});
+$("#rodape").innerHTML = `<span>${esc(D.autor.nome)} · Desafio técnico FGV IBRE · Página gerada por <code>python main.py</code> em ${dataBR(D.gerado_em)}</span><span>Dados fictícios fornecidos pelo desafio. Visual inspirado no Bklit UI; fontes Cal Sans e Geist Mono (OFL) e GSAP servidos localmente.</span>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+dados/embeddings.npy
+dados/embeddings_ids.json
+*Zone.Identifier
+.pytest_cache/
+
+# arquivos de trabalho locais (não publicar)
+INSTRUCOES-MUDANCAS.md
+mudancas-desde-versao-*.patch
+
+# notas e capturas de trabalho do redesenho da página (não fazem parte da entrega)
+.impeccable/
+PRODUCT.md
