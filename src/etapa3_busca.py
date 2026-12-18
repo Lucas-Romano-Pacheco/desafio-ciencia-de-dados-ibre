@@ -128,6 +128,9 @@ def tabela_md(df: pd.DataFrame) -> str:
 
 
 def executar(consultas: list[str] | None = None, verbose: bool = True) -> str:
+    # Consultas livres (pela linha de comando) só são impressas: resultados/busca.md guarda
+    # a saída das consultas do enunciado e não pode ser sobrescrito por um teste avulso.
+    salvar = not consultas
     consultas = consultas or (config.QUERIES_OBRIGATORIAS + config.QUERIES_EXTRAS)
     semantica, lexical = BuscaSemantica(), BuscaLexical()
     partes = [f"# Resultados da busca (modelo: `{config.MODELO_EMBEDDINGS}`)\n"]
@@ -140,7 +143,8 @@ def executar(consultas: list[str] | None = None, verbose: bool = True) -> str:
             for r in res_s.itertuples():
                 print(f"   {r.rank}. ({r.score:.3f}) [id {r.id}] {r.titulo}")
     md = "\n".join(partes)
-    (config.RESULTADOS / "busca.md").write_text(md, encoding="utf-8")
+    if salvar:
+        (config.RESULTADOS / "busca.md").write_text(md, encoding="utf-8")
     return md
 
 

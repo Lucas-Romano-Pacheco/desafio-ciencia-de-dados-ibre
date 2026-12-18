@@ -88,7 +88,7 @@ python main.py
 > versão com CUDA, que traz vários GB de bibliotecas NVIDIA que este projeto não usa.
 
 Na primeira execução o modelo de embeddings (~1 GB) é baixado do Hugging Face Hub (público, sem token) e fica em
-cache. O pipeline completo leva de 3 a 10 minutos em CPU, quase todo na validação cruzada da Etapa 4. A validação
+cache; o aviso sobre `HF_TOKEN` que aparece no início pode ser ignorado. O pipeline completo leva de 3 a 10 minutos em CPU, quase todo na validação cruzada da Etapa 4. A validação
 cruzada usa 2 processos por padrão, para não pesar em máquinas com pouca memória (como WSL); para usar mais
 núcleos, defina `N_JOBS` (ex.: `N_JOBS=-1 python main.py`). Os resultados são determinísticos (sementes fixas).
 
@@ -96,11 +96,11 @@ núcleos, defina `N_JOBS` (ex.: `N_JOBS=-1 python main.py`). Os resultados são 
 <summary><b>Outros comandos úteis</b></summary>
 
 ```bash
-python main.py --sem-embeddings                 # só etapas 1 e 4 (não baixa o modelo)
-python -m src.etapa3_busca "sua consulta aqui"  # busca livre no corpus
+python main.py --sem-embeddings                 # só etapas 1 e 4 (não baixa o modelo; regrava resultados/ sem o bônus)
+python -m src.etapa3_busca "sua consulta aqui"  # busca livre no corpus (só imprime, não altera resultados/)
 python -m src.etapa1_limpeza                    # qualquer etapa pode rodar isoladamente
 python -m src.gerar_pagina                      # só regenera o painel docs/index.html
-pytest -q                                       # testes (rode main.py antes)
+pip install pytest && pytest -q                # testes (rode main.py antes)
 ```
 
 </details>
@@ -725,7 +725,7 @@ dizendo o que garante; o painel lê essas docstrings para montar o catálogo de 
 
 </details>
 
-Para rodar localmente: `python main.py` (ou `--sem-embeddings`) e depois `pytest -q`.
+Para rodar localmente: `python main.py` (ou `--sem-embeddings`), `pip install pytest` e depois `pytest -q`.
 
 ### Verificações feitas além dos testes
 
