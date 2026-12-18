@@ -7,6 +7,10 @@
 Um pipeline que limpa notícias coletadas da web, representa cada uma com embeddings, busca pelo significado
 e classifica o tema, com cada resultado medido contra uma referência.
 
+<a href="https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/"><img src="docs/img/abrir-painel.svg" alt="Abrir o painel interativo" width="360"></a>
+
+<sub>Os resultados de cada etapa em uma página: gráficos, a busca para testar e as previsões, direto no navegador.</sub>
+
 [![CI](https://github.com/Lucas-Romano-Pacheco/desafio-ciencia-de-dados-ibre/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-Romano-Pacheco/desafio-ciencia-de-dados-ibre/actions/workflows/ci.yml)
 [![Painel](https://img.shields.io/badge/painel-GitHub%20Pages-615fff?logo=github&logoColor=white)](https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
@@ -14,7 +18,6 @@ e classifica o tema, com cada resultado medido contra uma referência.
 ![sentence-transformers](https://img.shields.io/badge/sentence--transformers-E5%20multilíngue-525252)
 ![pytest](https://img.shields.io/badge/pytest-27%20testes-0A9EDC?logo=pytest&logoColor=white)
 
-[**Abrir o painel de resultados**](https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/) ·
 [Como rodar](#como-rodar) ·
 [Etapas](#etapa-1-limpeza-e-tratamento-de-texto) ·
 [Avaliação crítica](#avaliação-crítica) ·
@@ -23,6 +26,8 @@ e classifica o tema, com cada resultado medido contra uma referência.
 <a href="https://lucas-romano-pacheco.github.io/desafio-ciencia-de-dados-ibre/">
   <img src="docs/img/painel-topo.png" alt="Topo do painel de resultados, com o título, os botões e os cartões dos principais números" width="100%">
 </a>
+
+<sub>Clique na imagem para abrir o painel.</sub>
 
 </div>
 

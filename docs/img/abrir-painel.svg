@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60" width="400" height="60" role="img" aria-label="Abrir o painel interativo">
+  <rect x="0.5" y="0.5" width="399" height="59" rx="14" fill="#615fff" stroke="#4845d6"/>
+  <g transform="translate(30,30)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-6 6l4-4 3 3 5-6"/><rect x="-10" y="-10" width="20" height="20" rx="5"/>
+  </g>
+  <text x="56" y="37" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#fff">Abrir o painel interativo</text>
+  <path d="M356 30h16M366 23l7 7-7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
